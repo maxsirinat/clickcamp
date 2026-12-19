@@ -3,369 +3,230 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLICKCAMP — AI Sustainable Energy Management</title>
+  <title>CLICKCAMP — วิเคราะห์พลังงานและคาร์บอนในบ้านอัจฉริยะ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-icon">⚡</div>
-        <div class="brand-text">
-          <h1>CLICKCAMP</h1>
-          <span>Save Energy. Reduce Carbon.</span>
-        </div>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1>CLICKCAMP</h1>
+        <span>แพลตฟอร์มจัดการพลังงานและลดคาร์บอนในบ้าน</span>
       </div>
-
-      <nav class="nav-list">
-        <button class="nav-btn active" data-page="overview">
-          <span class="icon">📊</span> ภาพรวม (Dashboard)
-        </button>
-        <button class="nav-btn" data-page="analytics">
-          <span class="icon">📈</span> วิเคราะห์พลังงาน
-        </button>
-        <button class="nav-btn" data-page="carbon">
-          <span class="icon">🌿</span> ติดตามคาร์บอน
-        </button>
-        <button class="nav-btn" data-page="recommendations">
-          <span class="icon">🤖</span> แผนลดพลังงาน AI
-        </button>
-        <button class="nav-btn" data-page="solar">
-          <span class="icon">☀️</span> ที่ปรึกษาโซลาร์
-        </button>
-        <button class="nav-btn" data-page="reports">
-          <span class="icon">📋</span> รายงานและผลลัพธ์
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div id="db-status"><span class="status-dot"></span>Supabase Connected</div>
-        <div style="margin-top:4px;">Factor: <strong>0.475</strong> kgCO2eq/kWh</div>
-      </div>
-    </aside>
-
-    <!-- Main Area -->
-    <div class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
-          <div>
-            <div class="page-title" id="page-title">ภาพรวมพลังงาน (Overview Dashboard)</div>
-            <div class="page-subtitle" id="page-subtitle">ติดตามการใช้ไฟ ค่าใช้จ่าย และการปล่อย CO₂ ของอาคาร</div>
-          </div>
-        </div>
-        <div class="topbar-right">
-          <select id="household-select" class="select-control" aria-label="เลือกอาคารตัวอย่าง">
-            <option value="">กำลังโหลดข้อมูล...</option>
-          </select>
-          <span class="badge badge-sample" id="data-mode-badge">Sample Data</span>
-        </div>
-      </header>
-
-      <main class="content">
-        <!-- 1. Overview Dashboard -->
-        <section class="page-view active" id="page-overview">
-          <div class="info-banner">
-            <span>ℹ️</span>
-            <div>
-              <strong>ข้อมูลอ้างอิงจาก CSV + Supabase:</strong> ข้อมูลอาคารตัวอย่างมาจาก <code>idea2-electricity-usage-agent.csv</code> และค่า Emission Factor <code>0.475 kgCO2eq/kWh</code> (ค่าไฟ <code>5.0 บาท/kWh</code>) มาจาก <code>idea3-carbon-footprint.csv</code> โดยแยกชัดเจนระหว่างข้อมูลจริงและค่าประมาณการ
-            </div>
-          </div>
-
-          <div class="grid-4">
-            <div class="kpi-card">
-              <div class="kpi-label">การใช้ไฟเฉลี่ย/เดือน <span class="badge badge-sample" id="kpi-kwh-badge">ประมาณการ</span></div>
-              <div class="kpi-value"><span id="kpi-kwh">0</span><span class="kpi-unit">kWh</span></div>
-              <div class="kpi-sub" id="kpi-kwh-max">สูงสุด: - kWh/เดือน</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">ค่าไฟประมาณการ/เดือน</div>
-              <div class="kpi-value"><span id="kpi-cost">0</span><span class="kpi-unit">บาท</span></div>
-              <div class="kpi-sub">คำนวณที่ 5.0 บาท/kWh</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">การปล่อย CO₂/ปี</div>
-              <div class="kpi-value"><span id="kpi-co2">0</span><span class="kpi-unit">kg</span></div>
-              <div class="kpi-sub">Factor: 0.475 kgCO2eq/kWh</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">โอกาสประหยัดไฟ (Est.)</div>
-              <div class="kpi-value" style="color:var(--primary);"><span id="kpi-saving">0</span><span class="kpi-unit">บาท/ปี</span></div>
-              <div class="kpi-sub" id="kpi-saving-co2">ลดได้ ~0 kgCO2eq/ปี</div>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">แนวโน้มการใช้ไฟฟ้าและค่าใช้จ่าย</div>
-                  <div class="card-desc">เปรียบเทียบค่าเฉลี่ย ค่าสูงสุด และข้อมูลจริงที่บันทึกเพิ่ม</div>
-                </div>
-              </div>
-              <div class="chart-box">
-                <canvas id="overviewChart"></canvas>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">ข้อมูลอาคารที่เลือก</div>
-                  <div class="card-desc">สรุปข้อมูลพื้นฐานจากฐานข้อมูล Supabase</div>
-                </div>
-                <button class="btn btn-primary btn-sm" onclick="window.clickcamp.navigate('recommendations')">🤖 วิเคราะห์ด้วย AI</button>
-              </div>
-              <div id="household-summary-box" class="table-wrap"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 2. Energy Analytics -->
-        <section class="page-view" id="page-analytics">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">บันทึกข้อมูลการใช้ไฟฟ้าจริง (Manual Input)</div>
-                <div class="card-desc">ข้อมูลจะถูกบันทึกลงตาราง <code>energy_logs</code> ใน Supabase ทันที</div>
-              </div>
-            </div>
-            <form id="energy-log-form">
-              <div class="form-grid">
-                <div class="form-group">
-                  <label>ช่วงเวลา</label>
-                  <select class="select-control" name="period_type" required>
-                    <option value="monthly">รายเดือน (Monthly)</option>
-                    <option value="daily">รายวัน (Daily)</option>
-                    <option value="yearly">รายปี (Yearly)</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>วันที่ / เดือนอ้างอิง</label>
-                  <input type="date" class="input-control" name="period_date" required />
-                </div>
-                <div class="form-group">
-                  <label>ปริมาณการใช้ไฟ (kWh)</label>
-                  <input type="number" step="0.1" min="0" class="input-control" name="kwh_used" placeholder="เช่น 380.5" required />
-                </div>
-                <div class="form-group">
-                  <label>ค่าไฟฟ้า (บาท)</label>
-                  <input type="number" step="1" min="0" class="input-control" name="cost_baht" placeholder="เช่น 1900" required />
-                </div>
-                <div class="form-group">
-                  <label>ประเภทข้อมูล</label>
-                  <select class="select-control" name="data_source">
-                    <option value="actual">ข้อมูลจริงจากบิล (Actual)</option>
-                    <option value="estimated">ค่าประมาณการ (Estimated)</option>
-                  </select>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary">💾 บันทึกข้อมูลลง Supabase</button>
-            </form>
-          </div>
-
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">สัดส่วนการใช้ไฟแยกตามอุปกรณ์ (kWh/เดือน)</div>
-                  <div class="card-desc">จากข้อมูล <code>idea2-electricity-usage-agent.csv</code></div>
-                </div>
-              </div>
-              <div class="chart-box">
-                <canvas id="applianceChart"></canvas>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">ประวัติที่บันทึกไว้ (Energy Logs)</div>
-                  <div class="card-desc">ข้อมูลจาก Supabase</div>
-                </div>
-              </div>
-              <div class="table-wrap" id="energy-logs-table"></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">รายละเอียดเครื่องใช้ไฟฟ้าในอาคาร</div>
-                <div class="card-desc">แสดงสถานะฉลากเบอร์ 5 และโอกาสประหยัดไฟ (เฉพาะอาคารที่มีข้อมูลรายละเอียดใน Supabase)</div>
-              </div>
-            </div>
-            <div class="table-wrap" id="appliances-table"></div>
-          </div>
-        </section>
-
-        <!-- 3. Carbon Tracking -->
-        <section class="page-view" id="page-carbon">
-          <div class="info-banner">
-            <span>🌿</span>
-            <div>
-              <strong>สูตรคำนวณ CO₂:</strong> ปริมาณไฟฟ้า (kWh) × <code>0.475 kgCO2eq/kWh</code> (Grid Emission Factor เฉลี่ยประเทศไทย จาก <code>idea3-carbon-footprint.csv</code>) — ตัวเลขทั้งหมดแยกชัดเจนระหว่างฐานเดิมกับค่าประมาณการหลังปรับปรุง
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">เปรียบเทียบการปล่อย CO₂ ก่อน vs หลังปรับปรุง</div>
-                  <div class="card-desc">หน่วย: kgCO2eq/ปี (Estimated)</div>
-                </div>
-              </div>
-              <div class="chart-box">
-                <canvas id="carbonChart"></canvas>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">ตั้งเป้าหมายลดคาร์บอน (Carbon Goal)</div>
-                  <div class="card-desc">บันทึกลงตาราง <code>carbon_goals</code> ใน Supabase</div>
-                </div>
-              </div>
-              <form id="carbon-goal-form">
-                <div class="form-grid">
-                  <div class="form-group">
-                    <label>เป้าหมายการลด CO₂ (%)</label>
-                    <input type="number" min="1" max="100" class="input-control" name="target_reduction_pct" value="20" required />
-                  </div>
-                  <div class="form-group">
-                    <label>ปีเป้าหมาย</label>
-                    <input type="number" min="2026" max="2050" class="input-control" name="target_year" value="2027" required />
-                  </div>
-                </div>
-                <button type="submit" class="btn btn-primary">🎯 บันทึกเป้าหมาย</button>
-              </form>
-              <div id="carbon-goal-display" style="margin-top:18px;"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 4. AI Recommendations -->
-        <section class="page-view" id="page-recommendations">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">สถาปัตยกรรม AI Multi-Agent (6 Agents ทำงานประสานกัน)</div>
-                <div class="card-desc">ทุกคำแนะนำต้องได้รับ <strong>การอนุมัติจากผู้ใช้</strong> ก่อนดำเนินการเปลี่ยนแปลงอุปกรณ์จริง</div>
-              </div>
-              <button class="btn btn-accent" id="run-agents-btn">⚡ เรียก AI วิเคราะห์และสร้างแผน</button>
-            </div>
-            <div class="agent-grid" id="agent-cards"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">แผนปฏิบัติการลดพลังงาน (AI Action Plan)</div>
-                <div class="card-desc">จัดลำดับตามความคุ้มค่า พร้อมเหตุผลและสถานะการอนุมัติใน Supabase</div>
-              </div>
-            </div>
-            <div id="action-plans-list"></div>
-          </div>
-        </section>
-
-        <!-- 5. Green Energy Advisor -->
-        <section class="page-view" id="page-solar">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">ประเมินความเหมาะสม Solar Rooftop</div>
-                <div class="card-desc">กรอกข้อมูลหลังคาและพื้นที่ เพื่อประเมินกำลังติดตั้ง ต้นทุน ระยะเวลาคืนทุน และ CO₂ ที่ลดได้ (ประมาณการ)</div>
-              </div>
-            </div>
-            <form id="solar-form">
-              <div class="form-grid">
-                <div class="form-group">
-                  <label>พื้นที่หลังคาที่ใช้ได้ (ตร.ม.)</label>
-                  <input type="number" min="5" step="1" class="input-control" id="solar-area" value="35" required />
-                </div>
-                <div class="form-group">
-                  <label>การใช้ไฟเฉลี่ย/เดือน (kWh)</label>
-                  <input type="number" min="10" step="1" class="input-control" id="solar-kwh" value="500" required />
-                </div>
-                <div class="form-group">
-                  <label>ภูมิภาค</label>
-                  <select class="select-control" id="solar-region">
-                    <option value="กรุงเทพฯ">กรุงเทพฯ (4.4 ชม.แดด/วัน)</option>
-                    <option value="ภาคกลาง">ภาคกลาง (4.5 ชม.แดด/วัน)</option>
-                    <option value="ภาคอีสาน">ภาคอีสาน (4.8 ชม.แดด/วัน)</option>
-                    <option value="ภาคเหนือ">ภาคเหนือ (4.6 ชม.แดด/วัน)</option>
-                    <option value="ภาคตะวันออก">ภาคตะวันออก (4.5 ชม.แดด/วัน)</option>
-                    <option value="ภาคใต้">ภาคใต้ (4.2 ชม.แดด/วัน)</option>
-                  </select>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary">☀️ คำนวณความคุ้มค่าโซลาร์</button>
-            </form>
-          </div>
-
-          <div class="grid-4" id="solar-results">
-            <div class="kpi-card">
-              <div class="kpi-label">ขนาดระบบแนะนำ</div>
-              <div class="kpi-value"><span id="sol-kw">-</span><span class="kpi-unit">kWp</span></div>
-              <div class="kpi-sub">6.5 ตร.ม. ต่อ 1 kWp</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">เงินลงทุนประมาณการ</div>
-              <div class="kpi-value"><span id="sol-cost">-</span><span class="kpi-unit">บาท</span></div>
-              <div class="kpi-sub">เฉลี่ย 35,000 บาท/kWp</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">ประหยัดค่าไฟ/ปี (Est.)</div>
-              <div class="kpi-value" style="color:var(--primary);"><span id="sol-save">-</span><span class="kpi-unit">บาท</span></div>
-              <div class="kpi-sub" id="sol-payback">คืนทุน: - ปี</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">ลด CO₂ ได้/ปี (Est.)</div>
-              <div class="kpi-value" style="color:var(--accent);"><span id="sol-co2">-</span><span class="kpi-unit">kg</span></div>
-              <div class="kpi-sub">Factor: 0.475 kgCO2eq/kWh</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 6. Reports & Progress -->
-        <section class="page-view" id="page-reports">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">สรุปความคืบหน้าและแผนที่อนุมัติแล้ว</div>
-                <div class="card-desc">แสดงผลลัพธ์จากการอนุมัติ Action Plan (Estimated Savings)</div>
-              </div>
-              <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button>
-            </div>
-            <div id="reports-summary"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">ค่า Emission Factor อ้างอิง (จาก idea3-carbon-footprint.csv)</div>
-                <div class="card-desc">แสดงตัวอย่างข้อมูลปัจจัยการปล่อยก๊าซเรือนกระจกที่ดึงจาก Supabase</div>
-              </div>
-            </div>
-            <div class="table-wrap" id="factors-table"></div>
-          </div>
-        </section>
-      </main>
     </div>
-  </div>
+    <div class="topbar-actions" id="topbar-actions">
+      <span class="user-pill hidden" id="user-pill"></span>
+      <button class="btn btn-outline btn-sm hidden" id="btn-edit-assessment">✏️ แก้ไขข้อมูลบ้าน</button>
+      <button class="btn btn-outline btn-sm hidden" id="btn-logout">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: Auth (Login / Register) -->
+  <section id="view-auth" class="auth-wrap">
+    <div class="card">
+      <h2 class="card-title" style="text-align:center; font-size:21px;">ยินดีต้อนรับสู่ CLICKCAMP</h2>
+      <p class="card-desc" style="text-align:center;">เข้าสู่ระบบเพื่อประเมินการใช้ไฟฟ้า ค่าไฟ และการปล่อย CO₂ ของบ้านคุณ</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth="login">เข้าสู่ระบบ</button>
+        <button class="auth-tab" data-auth="register">สมัครสมาชิก</button>
+      </div>
+
+      <form id="auth-form">
+        <div class="form-group hidden" id="group-fullname">
+          <label>ชื่อ–นามสกุล</label>
+          <input type="text" class="input" id="auth-name" placeholder="เช่น สมชาย ใจดี" />
+        </div>
+        <div class="form-group">
+          <label>อีเมล</label>
+          <input type="email" class="input" id="auth-email" placeholder="name@example.com" required />
+        </div>
+        <div class="form-group">
+          <label>รหัสผ่าน</label>
+          <input type="password" class="input" id="auth-password" placeholder="อย่างน้อย 6 ตัวอักษร" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="auth-submit-btn">เข้าสู่ระบบ</button>
+      </form>
+
+      <p style="font-size:12px; color:var(--text-muted); text-align:center; margin-top:16px;">
+        ข้อมูลบ้านของคุณถูกจัดเก็บอย่างปลอดภัยด้วย Supabase Authentication &amp; RLS
+      </p>
+    </div>
+  </section>
+
+  <!-- VIEW 2: 4-Step Household Assessment Wizard -->
+  <main id="view-wizard" class="container hidden">
+    <div class="stepper">
+      <div class="step-item active" data-step="1"><span class="step-num">1</span> ข้อมูลบ้าน</div>
+      <div class="step-item" data-step="2"><span class="step-num">2</span> เลือกเครื่องใช้ไฟฟ้า</div>
+      <div class="step-item" data-step="3"><span class="step-num">3</span> ระบุรุ่นและกำลังไฟ</div>
+      <div class="step-item" data-step="4"><span class="step-num">4</span> ตั้งเวลาใช้งาน</div>
+    </div>
+
+    <!-- Step 1: Household Information -->
+    <div class="card wizard-step" id="step-1">
+      <h2 class="card-title">ขั้นตอนที่ 1: ข้อมูลพื้นฐานของบ้าน</h2>
+      <p class="card-desc">เพื่อให้ระบบวิเคราะห์และเปรียบเทียบค่าเฉลี่ยได้แม่นยำกับประเภทบ้านของคุณ</p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ประเภทบ้าน</label>
+          <select class="select" id="hh-type">
+            <option value="บ้านเดี่ยว">บ้านเดี่ยว</option>
+            <option value="ทาวน์เฮาส์">ทาวน์เฮาส์</option>
+            <option value="คอนโด">คอนโด</option>
+            <option value="หอพัก">หอพัก</option>
+            <option value="ร้านค้าห้องแถว">ร้านค้าห้องแถว</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>จำนวนผู้อยู่อาศัย (คน)</label>
+          <input type="number" class="input" id="hh-residents" min="1" max="30" value="3" />
+        </div>
+        <div class="form-group">
+          <label>ภูมิภาค</label>
+          <select class="select" id="hh-region">
+            <option value="กรุงเทพฯ">กรุงเทพฯ</option>
+            <option value="ปริมณฑล">ปริมณฑล</option>
+            <option value="ภาคกลาง">ภาคกลาง</option>
+            <option value="ภาคเหนือ">ภาคเหนือ</option>
+            <option value="ภาคอีสาน">ภาคอีสาน</option>
+            <option value="ภาคตะวันออก">ภาคตะวันออก</option>
+            <option value="ภาคใต้">ภาคใต้</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>จำนวนวันธรรมดา / สัปดาห์</label>
+          <input type="number" class="input" id="hh-weekdays" min="0" max="7" value="5" />
+        </div>
+        <div class="form-group">
+          <label>จำนวนวันหยุด / สัปดาห์</label>
+          <input type="number" class="input" id="hh-holidays" min="0" max="7" value="2" />
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <span style="font-size:12.5px; color:var(--text-muted);">รวมทั้งหมด <strong id="total-days-week">7</strong> วัน/สัปดาห์</span>
+        <button class="btn btn-primary" id="to-step-2">ถัดไป: เลือกเครื่องใช้ไฟฟ้า →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Appliance Selection -->
+    <div class="card wizard-step hidden" id="step-2">
+      <h2 class="card-title">ขั้นตอนที่ 2: เลือกเครื่องใช้ไฟฟ้าในบ้าน</h2>
+      <p class="card-desc">ข้อมูลหมวดหมู่และสเปกทั้งหมดดึงมาจากฐานข้อมูลจริง (<code>carbon_factors</code> ใน Supabase)</p>
+      <div class="chip-grid" id="appliance-catalog-grid"></div>
+      <div class="wizard-footer">
+        <button class="btn btn-outline" id="back-to-1">← ย้อนกลับ</button>
+        <button class="btn btn-primary" id="to-step-3">ถัดไป: ระบุรุ่นและกำลังไฟ →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Appliance Specifications -->
+    <div class="card wizard-step hidden" id="step-3">
+      <h2 class="card-title">ขั้นตอนที่ 3: เลือกสเปกและจำนวนเครื่องใช้ไฟฟ้า</h2>
+      <p class="card-desc">แสดงเฉพาะตัวเลือกที่มีจริงในฐานข้อมูล (ไม่สร้างรุ่นสมมติ)</p>
+      <div id="appliance-specs-list"></div>
+      <div class="wizard-footer">
+        <button class="btn btn-outline" id="back-to-2">← ย้อนกลับ</button>
+        <button class="btn btn-primary" id="to-step-4">ถัดไป: ตั้งเวลาใช้งาน →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Usage Time Configuration -->
+    <div class="card wizard-step hidden" id="step-4">
+      <h2 class="card-title">ขั้นตอนที่ 4: กำหนดเวลาใช้งาน (แยกวันธรรมดา และวันหยุด)</h2>
+      <p class="card-desc">ปรับเวลาได้ทีละ 30 นาที (น้อยกว่า 30 นาที, 30 นาที, หรือ 1–24 ชั่วโมง)</p>
+      <div id="appliance-time-list"></div>
+      <div class="wizard-footer">
+        <button class="btn btn-outline" id="back-to-3">← ย้อนกลับ</button>
+        <button class="btn btn-primary" id="btn-calculate-save">⚡ คำนวณผลลัพธ์และดูแดชบอร์ด</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 3: Dashboard & Results -->
+  <main id="view-dashboard" class="container hidden">
+    <div class="info-note">
+      ℹ️ <strong>หมายเหตุการคำนวณ:</strong> ค่าทั้งหมดเป็น <strong>ค่าประมาณการ (Estimated)</strong> คำนวณด้วยสูตร <code>kWh = (Watt × ชั่วโมงใช้งาน × จำนวน) / 1000</code> ที่อัตราค่าไฟ <strong>5.0 บาท/kWh</strong> และ Grid Emission Factor <strong>0.475 kgCO₂e/kWh</strong> (จาก <code>idea3-carbon-footprint.csv</code>)
+    </div>
+
+    <!-- Performance Status Banner -->
+    <div class="status-banner MODERATE" id="status-banner">
+      <div class="status-emoji" id="status-emoji">😐</div>
+      <div>
+        <h2 id="status-title">กำลังประเมิน...</h2>
+        <p id="status-message"></p>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid-4">
+      <div class="kpi">
+        <div class="kpi-label">การใช้ไฟรวม/เดือน <span class="badge badge-est">Est.</span></div>
+        <div class="kpi-value"><span id="dash-kwh">0</span><span class="kpi-unit">kWh</span></div>
+        <div class="kpi-sub" id="dash-kwh-year">ทั้งปีประมาณ 0 kWh</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">ค่าไฟฟ้าประมาณการ/เดือน</div>
+        <div class="kpi-value"><span id="dash-cost">0</span><span class="kpi-unit">บาท</span></div>
+        <div class="kpi-sub">คำนวณที่ 5.0 บาท/kWh</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">การปล่อย CO₂/เดือน</div>
+        <div class="kpi-value"><span id="dash-co2">0</span><span class="kpi-unit">kgCO₂e</span></div>
+        <div class="kpi-sub" id="dash-co2-year">ทั้งปีประมาณ 0 kgCO₂e</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">วันธรรมดา vs วันหยุด (ต่อเดือน)</div>
+        <div class="kpi-value" style="font-size:19px;"><span id="dash-wd">0</span> / <span id="dash-hd">0</span><span class="kpi-unit">kWh</span></div>
+        <div class="kpi-sub">แยกตามจำนวนวันที่คุณกำหนด</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid-2">
+      <div class="card">
+        <h3 class="card-title">การใช้ไฟฟ้าแยกตามอุปกรณ์ (kWh/เดือน)</h3>
+        <div class="chart-box"><canvas id="chart-appliances"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">เปรียบเทียบวันธรรมดา vs วันหยุด (kWh/เดือน)</h3>
+        <div class="chart-box"><canvas id="chart-weekday-holiday"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">การปล่อย CO₂ แยกตามอุปกรณ์ (kgCO₂e/เดือน)</h3>
+      <div class="chart-box"><canvas id="chart-carbon"></canvas></div>
+    </div>
+
+    <!-- Breakdown Table -->
+    <div class="card">
+      <h3 class="card-title">รายละเอียดเครื่องใช้ไฟฟ้าทั้งหมด</h3>
+      <p class="card-desc">เรียงลำดับจากอุปกรณ์ที่ใช้ไฟฟ้าและปล่อย CO₂ สูงสุด</p>
+      <div class="table-wrap" id="dash-table"></div>
+    </div>
+
+    <!-- AI Recommendations -->
+    <div class="card">
+      <h3 class="card-title">คำแนะนำลดค่าไฟและ CO₂ สำหรับบ้านของคุณ</h3>
+      <p class="card-desc">วิเคราะห์จากข้อมูลเครื่องใช้ไฟฟ้าที่คุณเลือกและฐานข้อมูล <code>carbon_factors</code> ใน Supabase</p>
+      <div id="dash-recommendations"></div>
+    </div>
+  </main>
 
   <div class="toast" id="toast"></div>
 
   <script src="js/config.js"></script>
-  <script src="js/agents.js"></script>
+  <script src="js/calc.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

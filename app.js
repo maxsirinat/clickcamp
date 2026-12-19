@@ -1,47 +1,81 @@
-// CLICKCAMP Main Application (HTML/CSS/JS + Supabase + Multi-Agent System)
+// CLICKCAMP v2 Application Logic (Thai UI + Supabase Auth + 4-Step Assessment + Dashboard)
 (function () {
   const cfg = window.CLICKCAMP_CONFIG;
   const supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  const TIME_OPTIONS = window.ClickCampCalc.buildTimeOptions();
 
-  const state = {
-    households: [],
-    selectedId: null,
-    appliances: [],
-    logs: [],
-    goals: [],
-    plans: [],
-    factors: [],
-    analysis: null,
-    charts: {}
+  const ICONS = {
+    'เครื่องปรับอากาศ': '❄️',
+    'ตู้เย็น (2 ประตู)': '🧊',
+    'พัดลม': '🌀',
+    'หลอดไฟ': '💡',
+    'โทรทัศน์': '📺',
+    'เครื่องซักผ้า': '🧺',
+    'เครื่องทำน้ำอุ่น': '🚿',
+    'หม้อหุงข้าว': '🍚',
+    'ไมโครเวฟ': '📡',
+    'เตารีด': '👔',
+    'กาต้มน้ำไฟฟ้า': '🫖',
+    'กระติกน้ำร้อน': '☕',
+    'เครื่องทำน้ำร้อนน้ำเย็น': '💧',
+    'เตาไฟฟ้าแบบเหนี่ยวนำ': '🍳',
+    'กระทะไฟฟ้า': '🥘',
+    'เครื่องปั๊มน้ำ': '🔧',
+    'เครื่องฟอกอากาศ': '🍃'
   };
 
-  const PAGE_META = {
-    overview: ['ภาพรวมพลังงาน (Overview Dashboard)', 'ติดตามการใช้ไฟ ค่าใช้จ่าย และการปล่อย CO₂ ของอาคาร'],
-    analytics: ['วิเคราะห์พลังงาน (Energy Analytics)', 'กราฟเปรียบเทียบการใช้ไฟ และบันทึกข้อมูลจริงลง Supabase'],
-    carbon: ['ติดตามคาร์บอน (Carbon Tracking)', 'คำนวณ CO₂ จาก Factor 0.475 kgCO2eq/kWh และตั้งเป้าหมาย'],
-    recommendations: ['แผนลดพลังงาน AI (AI Recommendations)', 'ระบบ Multi-Agent 6 ตัววิเคราะห์และจัดลำดับแผนปฏิบัติการ'],
-    solar: ['ที่ปรึกษาพลังงานสะอาด (Green Energy Advisor)', 'ประเมินความคุ้มค่าในการติดตั้ง Solar Rooftop'],
-    reports: ['รายงานและผลลัพธ์ (Reports & Progress)', 'สรุปแผนที่อนุมัติแล้วและค่า Emission Factor อ้างอิง']
+  const state = {
+    authMode: 'login',
+    user: null,
+    carbonFactors: [],
+    refHouseholds: [],
+    emissionFactor: cfg.EMISSION_FACTOR_KWH,
+    pricePerKwh: cfg.ELECTRICITY_PRICE_THB,
+    categories: [], // [{ name, options: [] }]
+    selectedCategories: new Set(),
+    configuredItems: [], // [{ uid, appliance_th, option, watt_each, quantity, weekday_hours, holiday_hours }]
+    household: {
+      home_type: 'บ้านเดี่ยว',
+      residents: 3,
+      region: 'กรุงเทพฯ',
+      weekdays_per_week: 5,
+      holidays_per_week: 2
+    },
+    lastResult: null,
+    charts: {}
   };
 
   function toast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.add('show');
-    setTimeout(() => el.classList.remove('show'), 2800);
+    setTimeout(() => el.classList.remove('show'), 3200);
   }
 
   function fmt(n, d = 0) {
     return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
 
-  function navigate(page) {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-    document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('active', v.id === `page-${page}`));
-    const [title, sub] = PAGE_META[page] || PAGE_META.overview;
-    document.getElementById('page-title').textContent = title;
-    document.getElementById('page-subtitle').textContent = sub;
-    document.getElementById('sidebar').classList.remove('open');
+  function showView(name) {
+    ['auth', 'wizard', 'dashboard'].forEach(v => {
+      document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
+    });
+    const isAuth = name !== 'auth';
+    document.getElementById('user-pill').classList.toggle('hidden', !isAuth);
+    document.getElementById('btn-logout').classList.toggle('hidden', !isAuth);
+    document.getElementById('btn-edit-assessment').classList.toggle('hidden', name !== 'dashboard');
+  }
+
+  function goToStep(stepNum) {
+    document.querySelectorAll('.wizard-step').forEach((el, idx) => {
+      el.classList.toggle('hidden', idx + 1 !== stepNum);
+    });
+    document.querySelectorAll('.step-item').forEach(el => {
+      const s = Number(el.dataset.step);
+      el.classList.toggle('active', s === stepNum);
+      el.classList.toggle('done', s < stepNum);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function destroyChart(id) {
@@ -51,441 +85,496 @@
     }
   }
 
-  function getSelectedHousehold() {
-    return state.households.find(h => h.household_id === state.selectedId) || state.households[0];
+  async function init() {
+    bindEvents();
+    await loadReferenceData();
+
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      await onSignedIn(session.user);
+    } else {
+      showView('auth');
+    }
+
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user && (!state.user || state.user.id !== session.user.id)) {
+        await onSignedIn(session.user);
+      } else if (!session) {
+        state.user = null;
+        showView('auth');
+      }
+    });
   }
 
-  async function init() {
-    // Bind navigation
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => navigate(btn.dataset.page));
-    });
-    document.getElementById('menu-toggle').addEventListener('click', () => {
-      document.getElementById('sidebar').classList.toggle('open');
-    });
-    document.getElementById('household-select').addEventListener('change', async (e) => {
-      state.selectedId = e.target.value;
-      await loadHouseholdData();
-    });
-    document.getElementById('energy-log-form').addEventListener('submit', handleAddEnergyLog);
-    document.getElementById('carbon-goal-form').addEventListener('submit', handleAddCarbonGoal);
-    document.getElementById('run-agents-btn').addEventListener('click', handleRunAgents);
-    document.getElementById('solar-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      renderSolar();
+  function bindEvents() {
+    // Auth tabs
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.authMode = tab.dataset.auth;
+        document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t === tab));
+        document.getElementById('group-fullname').classList.toggle('hidden', state.authMode !== 'register');
+        document.getElementById('auth-submit-btn').textContent = state.authMode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      });
     });
 
-    // Default date to today
-    const dateInput = document.querySelector('#energy-log-form input[name="period_date"]');
-    if (dateInput) dateInput.valueAsDate = new Date();
+    document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      toast('ออกจากระบบเรียบร้อย');
+    });
+    document.getElementById('btn-edit-assessment').addEventListener('click', () => {
+      showView('wizard');
+      goToStep(1);
+    });
 
-    // Load initial data from Supabase
-    try {
-      const [hhRes, cfRes] = await Promise.all([
-        supabase.from('households').select('*').order('household_id'),
-        supabase.from('carbon_factors').select('*').limit(40)
-      ]);
-      if (hhRes.error) throw hhRes.error;
-      state.households = hhRes.data || [];
-      state.factors = cfRes.data || [];
+    // Step 1 day counter
+    const updateDays = () => {
+      const wd = Number(document.getElementById('hh-weekdays').value || 0);
+      const hd = Number(document.getElementById('hh-holidays').value || 0);
+      document.getElementById('total-days-week').textContent = wd + hd;
+    };
+    document.getElementById('hh-weekdays').addEventListener('input', updateDays);
+    document.getElementById('hh-holidays').addEventListener('input', updateDays);
 
-      const sel = document.getElementById('household-select');
-      sel.innerHTML = state.households.map(h =>
-        `<option value="${h.household_id}">${h.household_id} · ${h.home_type} (${h.region})</option>`
-      ).join('');
-
-      state.selectedId = state.households[0]?.household_id || null;
-      if (state.selectedId) {
-        await loadHouseholdData();
+    // Wizard navigation
+    document.getElementById('to-step-2').addEventListener('click', () => {
+      const wd = Number(document.getElementById('hh-weekdays').value || 0);
+      const hd = Number(document.getElementById('hh-holidays').value || 0);
+      if (wd + hd !== 7) {
+        toast('แนะนำให้จำนวนวันธรรมดา + วันหยุด รวมกันเท่ากับ 7 วัน/สัปดาห์');
       }
-      renderFactorsTable();
-      document.getElementById('db-status').innerHTML = '<span class="status-dot"></span>Supabase Connected';
-    } catch (err) {
-      console.error(err);
-      document.getElementById('db-status').innerHTML = '<span class="status-dot" style="background:#ef4444"></span>Connection Error';
-      toast('เชื่อมต่อ Supabase ไม่สำเร็จ: ' + err.message);
+      state.household = {
+        home_type: document.getElementById('hh-type').value,
+        residents: Math.max(1, Number(document.getElementById('hh-residents').value || 1)),
+        region: document.getElementById('hh-region').value,
+        weekdays_per_week: wd,
+        holidays_per_week: hd
+      };
+      renderStep2();
+      goToStep(2);
+    });
+
+    document.getElementById('back-to-1').addEventListener('click', () => goToStep(1));
+    document.getElementById('to-step-3').addEventListener('click', () => {
+      if (state.selectedCategories.size === 0) {
+        return toast('กรุณาเลือกเครื่องใช้ไฟฟ้าอย่างน้อย 1 รายการ');
+      }
+      syncConfiguredItemsFromSelection();
+      renderStep3();
+      goToStep(3);
+    });
+
+    document.getElementById('back-to-2').addEventListener('click', () => goToStep(2));
+    document.getElementById('to-step-4').addEventListener('click', () => {
+      renderStep4();
+      goToStep(4);
+    });
+
+    document.getElementById('back-to-3').addEventListener('click', () => goToStep(3));
+    document.getElementById('btn-calculate-save').addEventListener('click', handleCalculateAndSave);
+  }
+
+  async function loadReferenceData() {
+    const [cfRes, hhRes] = await Promise.all([
+      supabase.from('carbon_factors').select('*'),
+      supabase.from('households').select('*')
+    ]);
+    state.carbonFactors = cfRes.data || [];
+    state.refHouseholds = hhRes.data || [];
+
+    // Extract emission factor & electricity price from DB
+    const gridRow = state.carbonFactors.find(r => r.type === 'grid' && Number(r.factor_value) > 0);
+    const priceRow = state.carbonFactors.find(r => r.type === 'price' && Number(r.factor_value) > 0);
+    if (gridRow) state.emissionFactor = Number(gridRow.factor_value);
+    if (priceRow) state.pricePerKwh = Number(priceRow.factor_value);
+
+    // Group electricity appliances by item_th
+    const map = new Map();
+    state.carbonFactors
+      .filter(r => r.type === 'electricity' && Number(r.watt) > 0)
+      .forEach(r => {
+        if (!map.has(r.item_th)) map.set(r.item_th, []);
+        map.get(r.item_th).push(r);
+      });
+    state.categories = Array.from(map.entries()).map(([name, options]) => ({ name, options }));
+  }
+
+  async function handleAuthSubmit(e) {
+    e.preventDefault();
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const fullName = document.getElementById('auth-name').value.trim();
+
+    if (state.authMode === 'register') {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName } }
+      });
+      if (error) return toast('สมัครสมาชิกไม่สำเร็จ: ' + error.message);
+      if (data.session?.user) {
+        toast('สมัครสมาชิกและเข้าสู่ระบบสำเร็จ!');
+        await onSignedIn(data.session.user);
+      } else {
+        toast('สมัครสมาชิกสำเร็จ! กรุณาตรวจสอบอีเมลเพื่อยืนยันตัวตน');
+      }
+    } else {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return toast('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
+      toast('เข้าสู่ระบบสำเร็จ');
+      await onSignedIn(data.user);
     }
   }
 
-  async function loadHouseholdData() {
-    if (!state.selectedId) return;
-    const [appRes, logRes, goalRes, planRes] = await Promise.all([
-      supabase.from('household_appliances').select('*').eq('household_id', state.selectedId).order('kwh_per_month_est', { ascending: false }),
-      supabase.from('energy_logs').select('*').eq('household_id', state.selectedId).order('period_date', { ascending: false }),
-      supabase.from('carbon_goals').select('*').eq('household_id', state.selectedId).order('created_at', { ascending: false }),
-      supabase.from('ai_action_plans').select('*').eq('household_id', state.selectedId).order('est_baht_saving_year', { ascending: false })
-    ]);
+  async function onSignedIn(user) {
+    state.user = user;
+    document.getElementById('user-pill').textContent = `👤 ${user.user_metadata?.full_name || user.email}`;
 
-    state.appliances = appRes.data || [];
-    state.logs = logRes.data || [];
-    state.goals = goalRes.data || [];
-    state.plans = planRes.data || [];
+    // Try loading existing household assessment from Supabase
+    try {
+      const { data: hhList, error } = await supabase
+        .from('user_households')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1);
 
-    const hh = getSelectedHousehold();
-    state.analysis = window.ClickCampAgents.runOrchestrator(hh, state.appliances, state.logs);
+      if (!error && hhList && hhList.length > 0) {
+        const hh = hhList[0];
+        state.household = {
+          home_type: hh.home_type,
+          residents: hh.residents,
+          region: hh.region,
+          weekdays_per_week: Number(hh.weekdays_per_week),
+          holidays_per_week: Number(hh.holidays_per_week)
+        };
+        const { data: apps } = await supabase
+          .from('user_appliances')
+          .select('*')
+          .eq('household_id', hh.id);
 
-    // Sync solar inputs
-    document.getElementById('solar-kwh').value = Math.round(state.analysis.energy.avgKwhMonth);
-    document.getElementById('solar-region').value = hh.region in { 'กรุงเทพฯ':1,'ภาคกลาง':1,'ภาคอีสาน':1,'ภาคเหนือ':1,'ภาคตะวันออก':1,'ภาคใต้':1 } ? hh.region : 'ภาคกลาง';
-    document.getElementById('solar-area').value = hh.home_type === 'บ้านเดี่ยว' ? 40 : hh.home_type === 'ร้านค้าห้องแถว' ? 35 : hh.home_type === 'ทาวน์เฮาส์' ? 25 : 15;
-
-    renderAll();
-  }
-
-  function renderAll() {
-    renderOverview();
-    renderAnalytics();
-    renderCarbon();
-    renderRecommendations();
-    renderSolar();
-    renderReports();
-  }
-
-  function renderOverview() {
-    const hh = getSelectedHousehold();
-    const a = state.analysis;
-    if (!hh || !a) return;
-
-    const isActual = a.energy.dataSource === 'actual';
-    document.getElementById('data-mode-badge').textContent = isActual ? 'Actual + Sample Data' : 'Sample Data (CSV)';
-    document.getElementById('data-mode-badge').className = isActual ? 'badge badge-actual' : 'badge badge-sample';
-    document.getElementById('kpi-kwh-badge').textContent = isActual ? 'ข้อมูลจริง' : 'ประมาณการ';
-    document.getElementById('kpi-kwh-badge').className = isActual ? 'badge badge-actual' : 'badge badge-sample';
-
-    document.getElementById('kpi-kwh').textContent = fmt(a.energy.avgKwhMonth, 1);
-    document.getElementById('kpi-kwh-max').textContent = `สูงสุด: ${fmt(a.energy.maxKwhMonth, 1)} kWh/เดือน`;
-    document.getElementById('kpi-cost').textContent = fmt(a.energy.estMonthlyCost, 0);
-    document.getElementById('kpi-co2').textContent = fmt(a.carbon.yearlyCo2Kg, 1);
-
-    const totalSaveBaht = a.waste.findings.reduce((s, f) => s + Number(f.est_baht_saving_year || 0), 0);
-    const totalSaveCo2 = a.carbon.potentialSavingCo2Kg;
-    document.getElementById('kpi-saving').textContent = fmt(totalSaveBaht, 0);
-    document.getElementById('kpi-saving-co2').textContent = `ลดได้ ~${fmt(totalSaveCo2, 1)} kgCO2eq/ปี`;
-
-    // Household Summary Table
-    document.getElementById('household-summary-box').innerHTML = `
-      <table>
-        <tbody>
-          <tr><th>รหัสอาคาร</th><td><strong>${hh.household_id}</strong></td></tr>
-          <tr><th>ประเภทอาคาร</th><td>${hh.home_type}</td></tr>
-          <tr><th>จำนวนผู้อยู่อาศัย</th><td>${hh.residents} คน</td></tr>
-          <tr><th>ภูมิภาค</th><td>${hh.region}</td></tr>
-          <tr><th>จำนวนอุปกรณ์ที่บันทึก</th><td>${state.appliances.length} รายการ</td></tr>
-          <tr><th>สถานะข้อมูล</th><td><span class="badge badge-sample">${hh.is_sample ? 'Sample (CSV)' : 'Actual'}</span></td></tr>
-        </tbody>
-      </table>
-    `;
-
-    // Overview Chart
-    destroyChart('overview');
-    const ctx = document.getElementById('overviewChart').getContext('2d');
-    const avg = a.energy.avgKwhMonth;
-    const max = a.energy.maxKwhMonth;
-    const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.'];
-    const estSeries = [avg * 0.92, avg * 0.96, avg * 1.05, max, avg * 1.08, avg];
-    state.charts.overview = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: months,
-        datasets: [
-          {
-            label: 'การใช้ไฟประมาณการ (kWh)',
-            data: estSeries.map(v => Number(v.toFixed(1))),
-            borderColor: '#14532d',
-            backgroundColor: 'rgba(20, 83, 45, 0.08)',
-            fill: true,
-            tension: 0.35
-          },
-          {
-            label: 'ค่าเฉลี่ย/เดือน (kWh)',
-            data: months.map(() => Number(avg.toFixed(1))),
-            borderColor: '#2563eb',
-            borderDash: [5, 5],
-            fill: false,
-            pointRadius: 0
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { position: 'bottom' } }
+        if (apps && apps.length > 0) {
+          state.configuredItems = apps.map(a => ({
+            uid: a.id,
+            appliance_th: a.appliance_th,
+            option: a.option,
+            watt_each: Number(a.watt_each),
+            quantity: Number(a.quantity),
+            weekday_hours: Number(a.weekday_hours),
+            holiday_hours: Number(a.holiday_hours)
+          }));
+          state.selectedCategories = new Set(apps.map(a => a.appliance_th));
+          state.lastResult = window.ClickCampCalc.calculateHousehold(
+            state.household, state.configuredItems, state.emissionFactor, state.pricePerKwh, state.refHouseholds
+          );
+          renderDashboard();
+          showView('dashboard');
+          return;
+        }
       }
+    } catch (_e) {
+      // Schema v2 may not be applied yet; proceed to wizard
+    }
+
+    showView('wizard');
+    goToStep(1);
+  }
+
+  function renderStep2() {
+    const grid = document.getElementById('appliance-catalog-grid');
+    grid.innerHTML = state.categories.map(cat => {
+      const sel = state.selectedCategories.has(cat.name) ? 'selected' : '';
+      return `
+        <button type="button" class="chip-card ${sel}" data-cat="${cat.name}">
+          <span class="chip-icon">${ICONS[cat.name] || '🔌'}</span>
+          <div class="chip-name">${cat.name}</div>
+          <div class="chip-count">${cat.options.length} ตัวเลือกในฐานข้อมูล</div>
+        </button>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('.chip-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.cat;
+        if (state.selectedCategories.has(name)) {
+          state.selectedCategories.delete(name);
+          btn.classList.remove('selected');
+        } else {
+          state.selectedCategories.add(name);
+          btn.classList.add('selected');
+        }
+      });
     });
   }
 
-  function renderAnalytics() {
-    // Appliance Chart
-    destroyChart('appliance');
-    const topApps = state.appliances.slice(0, 7);
-    const ctx = document.getElementById('applianceChart').getContext('2d');
-    state.charts.appliance = new Chart(ctx, {
+  function syncConfiguredItemsFromSelection() {
+    // Keep existing items for selected categories, add default for newly selected
+    state.configuredItems = state.configuredItems.filter(it => state.selectedCategories.has(it.appliance_th));
+    for (const name of state.selectedCategories) {
+      if (!state.configuredItems.some(it => it.appliance_th === name)) {
+        const cat = state.categories.find(c => c.name === name);
+        const first = cat?.options[0];
+        if (first) {
+          state.configuredItems.push({
+            uid: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            appliance_th: name,
+            option: first.option || 'ค่าเริ่มต้น',
+            watt_each: Number(first.watt),
+            quantity: 1,
+            weekday_hours: Number(first.hours_per_day || 4),
+            holiday_hours: Number(first.hours_per_day || 6)
+          });
+        }
+      }
+    }
+  }
+
+  function renderStep3() {
+    const box = document.getElementById('appliance-specs-list');
+    box.innerHTML = state.configuredItems.map((item, idx) => {
+      const cat = state.categories.find(c => c.name === item.appliance_th);
+      const opts = cat?.options || [];
+      return `
+        <div class="config-card">
+          <div class="config-card-head">
+            <h4>${ICONS[item.appliance_th] || '🔌'} ${item.appliance_th}</h4>
+            <span class="badge badge-est">กำลังไฟ: <strong id="watt-badge-${idx}" style="margin-left:4px;">${fmt(item.watt_each, 0)} W</strong></span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>รุ่น / สเปก (จากฐานข้อมูลจริง)</label>
+              <select class="select spec-select" data-idx="${idx}">
+                ${opts.map(o => `<option value="${o.option}" data-watt="${o.watt}" ${o.option === item.option ? 'selected' : ''}>${o.option} (${Number(o.watt).toFixed(0)} W)</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>จำนวนเครื่อง</label>
+              <input type="number" class="input qty-input" data-idx="${idx}" min="1" max="50" value="${item.quantity}" />
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    box.querySelectorAll('.spec-select').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        const idx = Number(e.target.dataset.idx);
+        const optEl = e.target.selectedOptions[0];
+        state.configuredItems[idx].option = e.target.value;
+        state.configuredItems[idx].watt_each = Number(optEl.dataset.watt || 0);
+        document.getElementById(`watt-badge-${idx}`).textContent = `${fmt(state.configuredItems[idx].watt_each, 0)} W`;
+      });
+    });
+
+    box.querySelectorAll('.qty-input').forEach(inp => {
+      inp.addEventListener('input', (e) => {
+        const idx = Number(e.target.dataset.idx);
+        state.configuredItems[idx].quantity = Math.max(1, Number(e.target.value || 1));
+      });
+    });
+  }
+
+  function renderTimeSelect(selectedVal, cls, idx) {
+    return `
+      <select class="select ${cls}" data-idx="${idx}">
+        ${TIME_OPTIONS.map(t => `<option value="${t.value}" ${Number(selectedVal) === t.value ? 'selected' : ''}>${t.label}</option>`).join('')}
+      </select>
+    `;
+  }
+
+  function renderStep4() {
+    const box = document.getElementById('appliance-time-list');
+    box.innerHTML = state.configuredItems.map((item, idx) => `
+      <div class="config-card">
+        <div class="config-card-head">
+          <h4>${ICONS[item.appliance_th] || '🔌'} ${item.appliance_th} × ${item.quantity} เครื่อง</h4>
+          <span class="badge badge-est">${item.option} · ${fmt(item.watt_each, 0)} W</span>
+        </div>
+        <div class="time-split">
+          <div class="time-box">
+            <h5>📅 วันธรรมดา (${state.household.weekdays_per_week} วัน/สัปดาห์)</h5>
+            ${renderTimeSelect(item.weekday_hours, 'wd-select', idx)}
+          </div>
+          <div class="time-box">
+            <h5>🌴 วันหยุด (${state.household.holidays_per_week} วัน/สัปดาห์)</h5>
+            ${renderTimeSelect(item.holiday_hours, 'hd-select', idx)}
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    box.querySelectorAll('.wd-select').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        state.configuredItems[Number(e.target.dataset.idx)].weekday_hours = Number(e.target.value);
+      });
+    });
+    box.querySelectorAll('.hd-select').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        state.configuredItems[Number(e.target.dataset.idx)].holiday_hours = Number(e.target.value);
+      });
+    });
+  }
+
+  async function handleCalculateAndSave() {
+    state.lastResult = window.ClickCampCalc.calculateHousehold(
+      state.household, state.configuredItems, state.emissionFactor, state.pricePerKwh, state.refHouseholds
+    );
+
+    // Save to Supabase private tables (if v2_schema_rls.sql is applied)
+    try {
+      const { data: hh, error: hhErr } = await supabase
+        .from('user_households')
+        .insert({
+          user_id: state.user.id,
+          ...state.household
+        })
+        .select()
+        .single();
+
+      if (hhErr) throw hhErr;
+
+      const appRows = state.configuredItems.map(it => ({
+        user_id: state.user.id,
+        household_id: hh.id,
+        appliance_th: it.appliance_th,
+        option: it.option,
+        quantity: it.quantity,
+        watt_each: it.watt_each,
+        weekday_hours: it.weekday_hours,
+        holiday_hours: it.holiday_hours
+      }));
+      await supabase.from('user_appliances').insert(appRows);
+
+      await supabase.from('assessment_results').insert({
+        user_id: state.user.id,
+        household_id: hh.id,
+        monthly_kwh: state.lastResult.monthlyKwh,
+        yearly_kwh: state.lastResult.yearlyKwh,
+        monthly_cost_thb: state.lastResult.monthlyCostThb,
+        monthly_co2_kg: state.lastResult.monthlyCo2Kg,
+        yearly_co2_kg: state.lastResult.yearlyCo2Kg,
+        weekday_monthly_kwh: state.lastResult.weekdayMonthlyKwh,
+        holiday_monthly_kwh: state.lastResult.holidayMonthlyKwh,
+        status_level: state.lastResult.statusLevel,
+        ref_avg_kwh: state.lastResult.refAvgKwh,
+        emission_factor: state.emissionFactor,
+        price_per_kwh: state.pricePerKwh
+      });
+
+      toast('✓ คำนวณและบันทึกข้อมูลลง Supabase เรียบร้อย');
+    } catch (err) {
+      console.warn('Supabase v2 table save skipped:', err.message);
+      toast('คำนวณสำเร็จ (หากต้องการบันทึกถาวร กรุณารัน supabase/v2_schema_rls.sql ใน Supabase)');
+    }
+
+    renderDashboard();
+    showView('dashboard');
+  }
+
+  function renderDashboard() {
+    const r = state.lastResult;
+    if (!r) return;
+
+    const banner = document.getElementById('status-banner');
+    banner.className = `status-banner ${r.statusLevel}`;
+    document.getElementById('status-emoji').textContent = r.statusEmoji;
+    document.getElementById('status-title').textContent = r.statusTitle;
+    document.getElementById('status-message').textContent = r.statusMessage;
+
+    document.getElementById('dash-kwh').textContent = fmt(r.monthlyKwh, 1);
+    document.getElementById('dash-kwh-year').textContent = `ทั้งปีประมาณ ${fmt(r.yearlyKwh, 0)} kWh`;
+    document.getElementById('dash-cost').textContent = fmt(r.monthlyCostThb, 0);
+    document.getElementById('dash-co2').textContent = fmt(r.monthlyCo2Kg, 1);
+    document.getElementById('dash-co2-year').textContent = `ทั้งปีประมาณ ${fmt(r.yearlyCo2Kg, 0)} kgCO₂e`;
+    document.getElementById('dash-wd').textContent = fmt(r.weekdayMonthlyKwh, 1);
+    document.getElementById('dash-hd').textContent = fmt(r.holidayMonthlyKwh, 1);
+
+    // Chart 1: Appliance kWh
+    destroyChart('appliances');
+    state.charts.appliances = new Chart(document.getElementById('chart-appliances'), {
       type: 'bar',
       data: {
-        labels: topApps.length ? topApps.map(x => x.appliance_th) : ['ไม่มีข้อมูลรายละเอียด'],
+        labels: r.breakdown.map(b => b.appliance_th),
         datasets: [{
-          label: 'kWh/เดือน (ประมาณการ)',
-          data: topApps.length ? topApps.map(x => Number(x.kwh_per_month_est || 0)) : [0],
+          label: 'kWh/เดือน',
+          data: r.breakdown.map(b => Number(b.monthlyKwh.toFixed(1))),
+          backgroundColor: '#2563eb',
+          borderRadius: 6
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    // Chart 2: Weekday vs Holiday
+    destroyChart('wdhd');
+    state.charts.wdhd = new Chart(document.getElementById('chart-weekday-holiday'), {
+      type: 'doughnut',
+      data: {
+        labels: ['วันธรรมดา (kWh/เดือน)', 'วันหยุด (kWh/เดือน)'],
+        datasets: [{
+          data: [Number(r.weekdayMonthlyKwh.toFixed(1)), Number(r.holidayMonthlyKwh.toFixed(1))],
+          backgroundColor: ['#2563eb', '#60a5fa']
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // Chart 3: Carbon by Appliance
+    destroyChart('carbon');
+    state.charts.carbon = new Chart(document.getElementById('chart-carbon'), {
+      type: 'bar',
+      data: {
+        labels: r.breakdown.map(b => b.appliance_th),
+        datasets: [{
+          label: 'kgCO₂e/เดือน',
+          data: r.breakdown.map(b => Number(b.monthlyCo2Kg.toFixed(1))),
           backgroundColor: '#16a34a',
           borderRadius: 6
         }]
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } }
-      }
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
     });
 
-    // Energy Logs Table
-    const logsBox = document.getElementById('energy-logs-table');
-    if (!state.logs.length) {
-      logsBox.innerHTML = '<div class="empty-state">ยังไม่มีบันทึกข้อมูลจริง — กรอกฟอร์มด้านบนเพื่อบันทึกลง Supabase</div>';
-    } else {
-      logsBox.innerHTML = `
-        <table>
-          <thead><tr><th>วันที่</th><th>ช่วง</th><th>kWh</th><th>ค่าไฟ (฿)</th><th>CO₂ (kg)</th><th>แหล่งข้อมูล</th></tr></thead>
-          <tbody>
-            ${state.logs.map(l => `
-              <tr>
-                <td>${l.period_date}</td>
-                <td>${l.period_type}</td>
-                <td>${fmt(l.kwh_used, 1)}</td>
-                <td>${fmt(l.cost_baht, 0)}</td>
-                <td>${fmt(l.co2_kg_calc, 1)}</td>
-                <td><span class="badge ${l.data_source === 'actual' ? 'badge-actual' : 'badge-sample'}">${l.data_source}</span></td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      `;
-    }
-
-    // Appliances Table
-    const appBox = document.getElementById('appliances-table');
-    if (!state.appliances.length) {
-      appBox.innerHTML = '<div class="empty-state">อาคารนี้ใช้ค่าสรุปเฉลี่ยรายเดือน (ดูรายละเอียดอุปกรณ์ครบชุดได้ที่ H001–H005)</div>';
-    } else {
-      appBox.innerHTML = `
-        <table>
-          <thead><tr><th>อุปกรณ์</th><th>รุ่น/สเปก</th><th>kWh/เดือน</th><th>เบอร์ 5</th><th>ประหยัดได้ (฿/ปี)</th></tr></thead>
-          <tbody>
-            ${state.appliances.map(x => `
-              <tr>
-                <td><strong>${x.appliance_th}</strong></td>
-                <td>${x.option || '-'}</td>
-                <td>${fmt(x.kwh_per_month_est, 1)}</td>
-                <td>${x.has_label5 === true ? '<span class="badge badge-actual">✓ เบอร์ 5</span>' : x.has_label5 === false ? '<span class="badge badge-high">ไม่ใช่</span>' : '-'}</td>
-                <td>${x.baht_per_year_saving ? `~${fmt(x.baht_per_year_saving, 0)}` : '-'}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      `;
-    }
-  }
-
-  function renderCarbon() {
-    const c = state.analysis?.carbon;
-    if (!c) return;
-
-    destroyChart('carbon');
-    const ctx = document.getElementById('carbonChart').getContext('2d');
-    state.charts.carbon = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: ['ฐานปัจจุบัน (Baseline)', 'หลังปรับปรุงตามแผน (Est.)'],
-        datasets: [{
-          label: 'kgCO2eq/ปี',
-          data: [Number(c.yearlyCo2Kg.toFixed(1)), Number(c.afterCo2Kg.toFixed(1))],
-          backgroundColor: ['#b91c1c', '#16a34a'],
-          borderRadius: 8,
-          barThickness: 56
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } }
-      }
-    });
-
-    const goalBox = document.getElementById('carbon-goal-display');
-    const latest = state.goals[0];
-    if (!latest) {
-      goalBox.innerHTML = '<div class="empty-state">ยังไม่ได้ตั้งเป้าหมายลดคาร์บอน</div>';
-    } else {
-      const targetKg = Number(latest.baseline_co2_kg_year) * (1 - Number(latest.target_reduction_pct) / 100);
-      const pct = c.yearlyCo2Kg > 0 ? Math.min(100, Math.round((c.potentialSavingCo2Kg / (c.yearlyCo2Kg * (latest.target_reduction_pct / 100))) * 100)) : 0;
-      goalBox.innerHTML = `
-        <div class="info-banner" style="margin-bottom:0; display:block;">
-          <div><strong>เป้าหมายปี ${latest.target_year}:</strong> ลดลง <strong>${latest.target_reduction_pct}%</strong> (เหลือ ${fmt(targetKg, 1)} kgCO2eq/ปี)</div>
-          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          <div style="font-size:12px;">ศักยภาพการลดตามแผนปัจจุบัน: <strong>${pct}%</strong> ของเป้าหมาย (Estimated)</div>
-        </div>
-      `;
-    }
-  }
-
-  function renderRecommendations() {
-    const a = state.analysis;
-    if (!a) return;
-
-    document.getElementById('agent-cards').innerHTML = a.agents.map(ag => `
-      <div class="agent-box">
-        <h4>🤖 ${ag.agent}</h4>
-        <p>${ag.summary}</p>
-      </div>
-    `).join('');
-
-    const listBox = document.getElementById('action-plans-list');
-    if (!state.plans.length) {
-      listBox.innerHTML = '<div class="empty-state">กดปุ่ม <strong>"เรียก AI วิเคราะห์และสร้างแผน"</strong> ด้านบน เพื่อให้ Multi-Agent สร้างแผนปฏิบัติการและบันทึกลง Supabase</div>';
-    } else {
-      listBox.innerHTML = state.plans.map(p => `
-        <div class="plan-item ${p.status === 'approved' || p.status === 'completed' ? 'approved' : ''}">
-          <div style="flex:1; min-width:240px;">
-            <div class="plan-meta">
-              <span class="badge badge-${p.priority}">${p.priority.toUpperCase()}</span>
-              <span class="badge badge-sample">${p.agent_name}</span>
-              <span class="badge ${p.status === 'approved' ? 'badge-actual' : p.status === 'completed' ? 'badge-actual' : 'badge-medium'}">${p.status}</span>
-            </div>
-            <div class="plan-title">${p.title}</div>
-            <div class="plan-reason">${p.reason}</div>
-            <div class="plan-stats">
-              <span>⚡ ~${fmt(p.est_kwh_saving_year, 1)} kWh/ปี</span>
-              <span>💰 ~${fmt(p.est_baht_saving_year, 0)} บาท/ปี</span>
-              <span>🌿 ~${fmt(p.est_co2_saving_year, 1)} kgCO2eq/ปี</span>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            ${p.status === 'proposed' ? `<button class="btn btn-primary btn-sm" onclick="window.clickcamp.updatePlanStatus('${p.id}', 'approved')">✓ อนุมัติแผน</button>` : ''}
-            ${p.status === 'approved' ? `<button class="btn btn-outline btn-sm" onclick="window.clickcamp.updatePlanStatus('${p.id}', 'completed')">★ ดำเนินการแล้ว</button>` : ''}
-          </div>
-        </div>
-      `).join('');
-    }
-  }
-
-  function renderSolar() {
-    const area = document.getElementById('solar-area').value;
-    const kwh = document.getElementById('solar-kwh').value;
-    const region = document.getElementById('solar-region').value;
-    const s = window.ClickCampAgents.greenEnergyAgent(area, kwh, region);
-
-    document.getElementById('sol-kw').textContent = fmt(s.usableKw, 1);
-    document.getElementById('sol-cost').textContent = fmt(s.estCostThb, 0);
-    document.getElementById('sol-save').textContent = fmt(s.estYearlySavingThb, 0);
-    document.getElementById('sol-payback').textContent = `คืนทุนประมาณ: ${fmt(s.paybackYears, 1)} ปี`;
-    document.getElementById('sol-co2').textContent = fmt(s.estYearlyCo2Kg, 0);
-  }
-
-  function renderReports() {
-    const approved = state.plans.filter(p => p.status === 'approved' || p.status === 'completed');
-    const sumKwh = approved.reduce((s, p) => s + Number(p.est_kwh_saving_year || 0), 0);
-    const sumBaht = approved.reduce((s, p) => s + Number(p.est_baht_saving_year || 0), 0);
-    const sumCo2 = approved.reduce((s, p) => s + Number(p.est_co2_saving_year || 0), 0);
-
-    document.getElementById('reports-summary').innerHTML = `
-      <div class="grid-3">
-        <div class="kpi-card">
-          <div class="kpi-label">แผนที่อนุมัติแล้ว</div>
-          <div class="kpi-value">${approved.length}<span class="kpi-unit">แผน</span></div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">ประหยัดไฟสะสม (Est.)</div>
-          <div class="kpi-value" style="color:var(--primary);">${fmt(sumKwh, 0)}<span class="kpi-unit">kWh/ปี</span></div>
-          <div class="kpi-sub">~${fmt(sumBaht, 0)} บาท/ปี</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">ลด CO₂ สะสม (Est.)</div>
-          <div class="kpi-value" style="color:var(--accent);">${fmt(sumCo2, 1)}<span class="kpi-unit">kg/ปี</span></div>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderFactorsTable() {
-    const box = document.getElementById('factors-table');
-    if (!state.factors.length) return;
-    box.innerHTML = `
+    // Breakdown Table
+    document.getElementById('dash-table').innerHTML = `
       <table>
-        <thead><tr><th>ประเภท</th><th>รายการ</th><th>ตัวเลือก</th><th>Factor</th><th>หน่วย</th></tr></thead>
+        <thead>
+          <tr><th>เครื่องใช้ไฟฟ้า</th><th>สเปก</th><th>จำนวน</th><th>วันธรรมดา</th><th>วันหยุด</th><th>kWh/เดือน</th><th>ค่าไฟ/เดือน (฿)</th><th>CO₂/เดือน (kg)</th></tr>
+        </thead>
         <tbody>
-          ${state.factors.slice(0, 15).map(f => `
+          ${r.breakdown.map(b => `
             <tr>
-              <td>${f.type}</td>
-              <td>${f.item_th}</td>
-              <td>${f.option || '-'}</td>
-              <td><strong>${f.factor_value}</strong></td>
-              <td>${f.factor_unit || '-'}</td>
+              <td><strong>${b.appliance_th}</strong></td>
+              <td>${b.option} (${fmt(b.watt_each, 0)} W)</td>
+              <td>${b.quantity}</td>
+              <td>${b.weekday_hours} ชม.</td>
+              <td>${b.holiday_hours} ชม.</td>
+              <td>${fmt(b.monthlyKwh, 1)}</td>
+              <td>${fmt(b.monthlyCostThb, 0)}</td>
+              <td>${fmt(b.monthlyCo2Kg, 1)}</td>
             </tr>
           `).join('')}
         </tbody>
       </table>
     `;
+
+    // Recommendations
+    const recs = window.ClickCampCalc.generateRecommendations(r, state.carbonFactors);
+    document.getElementById('dash-recommendations').innerHTML = recs.length
+      ? recs.map(rc => `
+        <div class="rec-item">
+          <h4>${rc.title}</h4>
+          <p><strong>เหตุผล:</strong> ${rc.reason}</p>
+          <p><strong>แนวทางแก้ไข:</strong> ${rc.action}</p>
+          <div class="rec-metrics">
+            <span>⚡ ลดไฟได้ ~${fmt(rc.saveMoKwh, 1)} kWh/เดือน</span>
+            <span>💰 ประหยัด ~${fmt(rc.saveMoBaht, 0)} บาท/เดือน</span>
+            <span>🌿 ลด CO₂ ~${fmt(rc.saveMoCo2, 1)} kgCO₂e/เดือน</span>
+          </div>
+        </div>
+      `).join('')
+      : '<p style="color:var(--text-muted); font-size:13px;">ยังไม่มีคำแนะนำเพิ่มเติมสำหรับข้อมูลชุดนี้</p>';
   }
 
-  async function handleAddEnergyLog(e) {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const kwh = Number(fd.get('kwh_used'));
-    const payload = {
-      household_id: state.selectedId,
-      period_type: fd.get('period_type'),
-      period_date: fd.get('period_date'),
-      kwh_used: kwh,
-      cost_baht: Number(fd.get('cost_baht')),
-      data_source: fd.get('data_source'),
-      co2_kg_calc: Number((kwh * cfg.EMISSION_FACTOR_KWH).toFixed(2))
-    };
-
-    const { error } = await supabase.from('energy_logs').insert(payload);
-    if (error) return toast('บันทึกไม่สำเร็จ: ' + error.message);
-    toast('✓ บันทึกข้อมูลการใช้ไฟลง Supabase เรียบร้อย');
-    e.target.reset();
-    e.target.querySelector('input[name="period_date"]').valueAsDate = new Date();
-    await loadHouseholdData();
-  }
-
-  async function handleAddCarbonGoal(e) {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const payload = {
-      household_id: state.selectedId,
-      target_reduction_pct: Number(fd.get('target_reduction_pct')),
-      target_year: Number(fd.get('target_year')),
-      baseline_co2_kg_year: Number((state.analysis?.carbon?.yearlyCo2Kg || 0).toFixed(2))
-    };
-
-    const { error } = await supabase.from('carbon_goals').insert(payload);
-    if (error) return toast('บันทึกเป้าหมายไม่สำเร็จ: ' + error.message);
-    toast('🎯 บันทึกเป้าหมายลดคาร์บอนเรียบร้อย');
-    await loadHouseholdData();
-  }
-
-  async function handleRunAgents() {
-    if (!state.analysis) return;
-    const plans = state.analysis.optimization.plans.map(p => ({
-      ...p,
-      household_id: state.selectedId
-    }));
-    if (!plans.length) {
-      return toast('ไม่พบรายการประหยัดไฟเพิ่มเติมสำหรับอาคารนี้');
-    }
-    const { error } = await supabase.from('ai_action_plans').insert(plans);
-    if (error) return toast('เกิดข้อผิดพลาด: ' + error.message);
-    toast(`🤖 สร้างแผนปฏิบัติการ ${plans.length} ข้อเรียบร้อย (รอการอนุมัติ)`);
-    await loadHouseholdData();
-  }
-
-  async function updatePlanStatus(id, status) {
-    const { error } = await supabase.from('ai_action_plans').update({ status }).eq('id', id);
-    if (error) return toast('อัปเดตสถานะไม่สำเร็จ: ' + error.message);
-    toast(status === 'approved' ? '✓ อนุมัติแผนเรียบร้อย' : '★ บันทึกว่าดำเนินการแล้ว');
-    await loadHouseholdData();
-  }
-
-  window.clickcamp = { navigate, updatePlanStatus };
   document.addEventListener('DOMContentLoaded', init);
 })();
