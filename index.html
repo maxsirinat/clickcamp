@@ -705,13 +705,12 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/calc.js"></script>
   <script src="js/agents.js"></script>
   <script src="js/app.js"></script>
   <script>
-    // Velia-inspired motion engine (split headings, scroll reveal, count-up, Lenis, frosted nav, mobile menu)
+    // Lightweight motion engine (split headings, scroll reveal, count-up, native smooth scroll, mobile menu)
     document.documentElement.classList.add('js');
     (() => {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -738,7 +737,7 @@
       });
 
       const countUp = el => {
-        const end = +el.dataset.count, t0 = performance.now(), dur = reduce ? 1 : 1800;
+        const end = +el.dataset.count, t0 = performance.now(), dur = reduce ? 1 : 1100;
         const tick = t => {
           const p = Math.min(1, (t - t0) / dur);
           el.textContent = Math.round(end * (1 - Math.pow(1 - p, 4)));
@@ -753,45 +752,45 @@
         el.querySelectorAll('[data-count]').forEach(countUp);
         if (el.id === 'gauge-card') {
           const arc = document.getElementById('g-arc');
-          if (arc) arc.style.strokeDashoffset = 252 * (1 - 1.0);
+          if (arc) arc.style.strokeDashoffset = 0;
         }
       };
 
       const targets = document.querySelectorAll('.rv,[data-split]');
       const io = new IntersectionObserver(entries => entries.forEach(e => {
         if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); }
-      }), { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+      }), { threshold: 0.05, rootMargin: '0px 0px -4% 0px' });
       targets.forEach(el => io.observe(el));
 
       const sweep = () => targets.forEach(el => {
         const r = el.getBoundingClientRect();
-        if (r.top < innerHeight * 0.94 && r.bottom > 0) reveal(el);
+        if (r.top < innerHeight * 0.96 && r.bottom > 0) reveal(el);
       });
       requestAnimationFrame(() => requestAnimationFrame(sweep));
-      addEventListener('load', sweep);
+      addEventListener('load', sweep, { once: true });
 
       // Animate landing hero demo track shortly after load
       setTimeout(() => {
         const t = document.getElementById('landing-demo-track');
         if (t) t.style.width = '78%';
-      }, reduce ? 0 : 1200);
+      }, reduce ? 0 : 700);
 
-      // Nav frosted state + Lenis smooth scroll
+      // Native passive scroll listener for nav state (zero background rAF loop)
       const nav = document.getElementById('nav');
-      const onScroll = () => nav.classList.toggle('scrolled', scrollY > 20);
-      let lenis = null;
-      if (!reduce && window.Lenis) {
-        lenis = new Lenis({ duration: 1.2, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
-        lenis.on('scroll', onScroll);
-        const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
-        requestAnimationFrame(raf);
-      } else {
-        let ticking = false;
-        addEventListener('scroll', () => {
-          if (!ticking) { requestAnimationFrame(() => { onScroll(); ticking = false; }); ticking = true; }
-        }, { passive: true });
-      }
-      onScroll();
+      let lastScrolled = null;
+      let ticking = false;
+      const updateNav = () => {
+        const isScrolled = scrollY > 20;
+        if (isScrolled !== lastScrolled) {
+          nav.classList.toggle('scrolled', isScrolled);
+          lastScrolled = isScrolled;
+        }
+        ticking = false;
+      };
+      addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(updateNav); }
+      }, { passive: true });
+      updateNav();
 
       // Anchor links & mobile menu
       document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
@@ -801,8 +800,8 @@
         const target = document.querySelector(id);
         if (!target) return;
         e.preventDefault();
-        if (lenis) lenis.scrollTo(target, { offset: -74 });
-        else target.scrollIntoView({ behavior: 'smooth' });
+        const top = target.getBoundingClientRect().top + scrollY - 72;
+        window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
       }));
 
       const burger = document.getElementById('burger');

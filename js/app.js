@@ -108,6 +108,7 @@
     if (window.Chart) {
       window.Chart.defaults.font.family = "'Inter Tight', 'Noto Sans Thai', system-ui, sans-serif";
       window.Chart.defaults.color = '#5b4a3f';
+      window.Chart.defaults.animation.duration = 280;
     }
     bindEvents();
     await loadReferenceData();
