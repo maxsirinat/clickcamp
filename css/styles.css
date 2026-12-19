@@ -1839,6 +1839,7 @@ th:last-child { border-radius: 0 10px 10px 0; }
   backdrop-filter: blur(9px);
 }
 .auth-wrap > .card {
+  position: relative;
   width: min(100%, 450px);
   max-height: calc(100dvh - 48px);
   overflow-y: auto;
@@ -1858,4 +1859,33 @@ th:last-child { border-radius: 0 10px 10px 0; }
 .auth-wrap .auth-tab { font-family: 'Inter Tight', 'Noto Sans Thai', sans-serif; }
 @media (max-height: 620px) {
   .auth-wrap { align-items: flex-start; }
+}
+
+
+/* Close control for the authentication popup */
+.auth-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(42, 26, 18, .1);
+  border-radius: 50%;
+  background: rgba(246, 240, 231, .9);
+  color: var(--ink);
+  font: 400 25px/1 'Inter Tight', 'Noto Sans Thai', sans-serif;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.auth-close:hover {
+  background: #e9dfd2;
+  transform: rotate(90deg);
+}
+.auth-close:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
