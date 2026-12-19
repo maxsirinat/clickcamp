@@ -9,7 +9,2157 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+:root {
+  /* Velia Design Tokens */
+  --bg: #f6f0e7;
+  --ink: #2a1a12;
+  --ink-2: #5b4a3f;
+  --brown: #3b2116;
+  --pill: #ece3d7;
+  --line: rgba(42, 26, 18, 0.08);
+  --glass: rgba(250, 245, 238, 0.6);
+  --glass-b: rgba(255, 255, 255, 0.62);
+  --r-xl: 34px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Semantic Aliases for CLICKCAMP Components */
+  --primary: #c9693b;
+  --primary-dark: #3b2116;
+  --primary-soft: rgba(236, 227, 215, 0.72);
+  --primary-border: rgba(42, 26, 18, 0.14);
+  --surface: rgba(255, 253, 249, 0.82);
+  --border: rgba(42, 26, 18, 0.1);
+  --text: #2a1a12;
+  --text-muted: #6a594d;
+
+  /* Energy Performance Status Colors (Warm Editorial Palette) */
+  --good: #527c4d;
+  --good-bg: rgba(234, 243, 230, 0.9);
+  --good-border: rgba(82, 124, 77, 0.28);
+  --good-text: #2d4e29;
+
+  --mod: #b88424;
+  --mod-bg: rgba(252, 244, 222, 0.92);
+  --mod-border: rgba(184, 132, 36, 0.3);
+  --mod-text: #74500f;
+
+  --high: #b84a32;
+  --high-bg: rgba(252, 234, 228, 0.92);
+  --high-border: rgba(184, 74, 50, 0.28);
+  --high-text: #7f2d1c;
+
+  --radius: 26px;
+  --shadow: 0 24px 50px -34px rgba(59, 33, 22, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter Tight', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, video { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; }
+
+/* Lenis required CSS */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+.hidden { display: none !important; }
+
+/* Containers */
+.wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 106px 24px 72px;
+}
+
+.app-view {
+  animation: viewFade 0.5s var(--ease);
+}
+@keyframes viewFade {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Reveal & Split Heading Animations (GPU-only transform + opacity, zero blur lag) */
+.js .rv { opacity: 0; transform: translate3d(0, 18px, 0); }
+.rv {
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+  transition-delay: calc(var(--d, 0) * 55ms + var(--base, 0ms));
+}
+.js .rv-scale { transform: translate3d(0, 16px, 0) scale(0.985); }
+.js .rv.in { opacity: 1; transform: none; }
+
+.split .w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.04em 0.16em;
+  margin: 0 -0.04em -0.16em;
+}
+.split .w > span { display: inline-block; }
+.js .split .w > span {
+  transform: translate3d(0, 108%, 0);
+  opacity: 0;
+  transition: transform 0.7s var(--ease), opacity 0.6s var(--ease);
+  transition-delay: calc(var(--i) * 50ms + var(--base, 0ms));
+}
+.js .split.in .w > span { transform: none; opacity: 1; }
+
+.h-display {
+  font-weight: 400;
+  font-size: clamp(40px, 6.4vw, 96px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: #3a2419;
+}
+.h-display .w > span {
+  background: linear-gradient(180deg, #3a2419 0%, #7c6050 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.h2 {
+  font-weight: 400;
+  font-size: clamp(30px, 4.1vw, 56px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin-top: 16px;
+  color: var(--ink);
+}
+.h2 .lt { color: #8d7b6f; font-weight: 300; }
+
+.eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  background: rgba(255, 253, 249, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--ink-2);
+}
+
+.sec-head { text-align: center; position: relative; }
+.sec-head .lead {
+  max-width: 480px;
+  margin: 16px auto 0;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .js .rv, .js .split .w > span, .b-row {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* Fixed Header (Velia Style — zero layout reflow / zero heavy blur) */
+.topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  padding: 12px 0;
+  transition: background-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.topbar.scrolled {
+  background: rgba(246, 240, 231, 0.94);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.topbar-inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-l {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  background: var(--pill);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  transition: background 0.35s var(--ease), transform 0.35s var(--ease);
+  white-space: nowrap;
+}
+.nav-pill:hover {
+  background: #e3d6c6;
+  transform: translateY(-1px);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: center;
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  transition: transform 0.8s var(--ease);
+}
+.brand:hover .brand-logo { transform: rotate(90deg); }
+.brand-logo svg { width: 32px; height: 32px; }
+
+.brand-text h1 {
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.user-pill {
+  font-size: 12.5px;
+  background: var(--pill);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-weight: 500;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Mobile Burger & Overlay Menu */
+.burger {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--pill);
+  border: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.burger i {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  background: var(--ink);
+  transition: transform 0.35s var(--ease);
+}
+body.menu-open .burger i:first-child { transform: translateY(3.25px) rotate(45deg); }
+body.menu-open .burger i:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+
+.mmenu {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(246, 240, 231, 0.98);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease), visibility 0.28s var(--ease);
+}
+body.menu-open .mmenu { opacity: 1; visibility: visible; pointer-events: auto; }
+.mmenu a {
+  font-size: 32px;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+}
+body.menu-open .mmenu a { opacity: 1; transform: none; }
+body.menu-open .mmenu a:nth-child(2) { transition-delay: 0.06s; }
+body.menu-open .mmenu a:nth-child(3) { transition-delay: 0.12s; }
+body.menu-open .mmenu a:nth-child(4) { transition-delay: 0.18s; }
+
+/* Buttons (Velia Espresso Pill + Sheen) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 24px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--brown);
+  color: #f6ede2;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease);
+  z-index: -1;
+}
+.btn-primary:hover:not(:disabled)::before { transform: translateX(120%); }
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -12px rgba(59, 33, 22, 0.6);
+}
+
+.btn-outline {
+  background: rgba(255, 253, 249, 0.7);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--pill);
+  border-color: var(--primary-border);
+  transform: translateY(-1px);
+}
+
+.btn-white {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: #fff;
+  color: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 20px;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 14px;
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.btn-white:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.25);
+}
+
+.btn-sm { padding: 8px 16px; font-size: 12.5px; }
+.btn-block { width: 100%; }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+/* ===== LANDING PAGE (VELIA EDITORIAL LAYOUT) ===== */
+.hero { padding-top: 124px; }
+.hero-head { text-align: center; padding: 0 12px; }
+.hero-head .eyebrow { margin-bottom: 18px; }
+.hero-sub {
+  font-style: italic;
+  font-size: clamp(16px, 1.45vw, 20px);
+  color: var(--ink-2);
+  margin: 20px auto 0;
+  max-width: 600px;
+}
+.hero-cta-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+.hero-cta {
+  padding: 14px 30px;
+  font-size: 14.5px;
+}
+.hero-sec-link { padding: 13px 22px; font-size: 13.5px; }
+
+/* Hero Showcase Glass Card */
+.hero-card {
+  position: relative;
+  margin-top: 40px;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  padding: 46px 32px;
+  background: linear-gradient(135deg, #e7d6c3 0%, #f1e6d8 42%, #d9e5f0 100%);
+  box-shadow: 0 40px 80px -50px rgba(59, 33, 22, 0.45);
+  isolation: isolate;
+}
+.hero-aura {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(50% 60% at 18% 20%, rgba(226, 135, 92, 0.36), transparent 70%),
+    radial-gradient(55% 65% at 85% 80%, rgba(169, 198, 230, 0.55), transparent 70%),
+    radial-gradient(45% 45% at 55% 45%, rgba(255, 252, 245, 0.7), transparent 70%);
+}
+
+.hero-studio {
+  max-width: 960px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(252, 248, 242, 0.86) 0%, rgba(243, 236, 227, 0.8) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 24px 48px -28px rgba(40, 20, 10, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  overflow: hidden;
+}
+
+.studio-chat {
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.studio-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #4b3a30;
+}
+.studio-bubble {
+  align-self: flex-end;
+  max-width: 78%;
+  background: rgba(255, 253, 249, 0.92);
+  border-radius: 16px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #3b2a20;
+  box-shadow: 0 6px 18px -10px rgba(40, 20, 10, 0.22);
+}
+.studio-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 86%;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #3d2e25;
+}
+.studio-ai-ic {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 253, 249, 0.94);
+  display: grid;
+  place-items: center;
+}
+.studio-ai-ic svg { width: 12px; height: 12px; }
+
+.studio-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px;
+}
+.studio-foot small {
+  display: block;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6a594d;
+}
+.studio-foot strong {
+  display: block;
+  font-weight: 500;
+  font-size: clamp(18px, 1.7vw, 23px);
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+  color: var(--ink);
+}
+.studio-slider-demo {
+  width: 44%;
+  min-width: 120px;
+  text-align: right;
+}
+.studio-slider-demo small {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11px;
+}
+.studio-track {
+  position: relative;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.6);
+  margin-top: 8px;
+}
+.studio-track b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #e2875c, #d4612f);
+  transition: width 1.8s var(--ease);
+}
+.studio-track b::after {
+  content: '';
+  position: absolute;
+  right: -9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #d4612f;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+}
+
+.studio-side {
+  padding: 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.studio-side-head {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #4b3a30;
+}
+.studio-metric-card {
+  background: rgba(255, 253, 249, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 16px;
+  padding: 16px;
+}
+.studio-metric-lbl { font-size: 11px; color: var(--ink-2); }
+.studio-metric-big {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin: 2px 0;
+}
+.studio-metric-big small { font-size: 12px; color: var(--ink-2); font-weight: 400; }
+.studio-metric-card p { font-size: 11.5px; color: var(--text-muted); }
+
+.studio-mini-list { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+.studio-mini-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.62);
+  border-radius: 12px;
+  padding: 9px 12px;
+}
+.studio-mini-row b { display: block; font-size: 12px; font-weight: 500; color: var(--ink); }
+.studio-mini-row em { font-style: normal; font-size: 10.5px; color: var(--text-muted); }
+.dot-sage, .dot-terra, .dot-brown {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-sage { background: #7fb07a; box-shadow: 0 0 0 4px rgba(127, 176, 122, 0.22); }
+.dot-terra { background: #d4612f; box-shadow: 0 0 0 4px rgba(212, 97, 47, 0.18); }
+.dot-brown { background: var(--brown); box-shadow: 0 0 0 4px rgba(59, 33, 22, 0.14); }
+
+/* Section 2: Bento */
+.s-bento { padding-top: 110px; }
+.bento-shell {
+  position: relative;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  padding: 68px 36px 36px;
+  background: linear-gradient(180deg, rgba(216, 230, 245, 0.62) 0%, rgba(246, 240, 231, 0.9) 46%, #ebe1d3 100%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+.bento {
+  margin-top: 44px;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 14px;
+}
+.b-card {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(255, 253, 249, 0.86) 0%, rgba(249, 243, 235, 0.8) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 18px 36px -28px rgba(40, 30, 20, 0.3);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.b-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 60px -30px rgba(40, 30, 20, 0.42);
+}
+.b-pad { padding: 16px; display: flex; flex-direction: column; min-height: 268px; }
+.b-txt { padding: 14px 4px 4px; }
+.b-card h4 { font-size: 16.5px; font-weight: 500; color: var(--ink); }
+.b-card p { font-size: 12.5px; line-height: 1.55; color: var(--ink-2); margin-top: 6px; }
+
+.b-big {
+  grid-row: span 2;
+  min-height: 550px;
+  padding: 28px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.3);
+  isolation: isolate;
+}
+.b-big-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 50% at 80% 15%, rgba(226, 135, 92, 0.45), transparent 65%),
+    radial-gradient(50% 60% at 15% 85%, rgba(127, 176, 122, 0.25), transparent 65%),
+    linear-gradient(160deg, #3b2116 0%, #583827 52%, #2a1a12 100%);
+  transition: transform 1.4s var(--ease);
+}
+.b-big:hover .b-big-bg { transform: scale(1.04); }
+.b-big h3 {
+  font-size: clamp(28px, 2.5vw, 38px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+.b-big h3 span { opacity: 0.72; }
+.b-big .b-desc { color: rgba(255, 255, 255, 0.84); font-size: 13px; max-width: 310px; margin-top: 12px; }
+.b-avatars { display: flex; align-items: center; gap: 10px; }
+.av-stack { display: flex; }
+.av-stack span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #3b2116;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  margin-left: -8px;
+}
+.av-stack span:first-child { margin-left: 0; }
+.b-avatars small { font-size: 11.5px; color: rgba(255, 255, 255, 0.82); }
+
+.b-visual {
+  flex: 1;
+  min-height: 144px;
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(255, 253, 249, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+.b-split-vis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: stretch;
+}
+.b-pill-box {
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 13px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.b-pill-box.warm { background: rgba(246, 229, 214, 0.86); }
+.b-pill-box span { font-size: 24px; }
+.b-pill-box b { font-size: 13px; font-weight: 500; color: var(--ink); }
+.b-pill-box small { font-size: 10.5px; color: var(--text-muted); }
+
+/* Animated Gauge */
+.b-gauge {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 148px;
+}
+.b-gauge svg { width: 176px; height: 106px; overflow: visible; }
+#g-arc { transition: stroke-dashoffset 2.1s var(--ease); }
+.b-gauge-val {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -18%);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.b-gauge-ends {
+  position: absolute;
+  bottom: 4px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #7a6a5e;
+}
+
+/* Staggered Checklist Rows */
+.b-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  justify-content: center;
+}
+.b-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 12px;
+  padding: 8px 10px;
+  opacity: 0;
+  transform: translateX(-14px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+  transition-delay: calc(var(--i) * 130ms + 320ms);
+}
+.in .b-row { opacity: 1; transform: none; }
+.b-row-ic {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--pill);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.b-row b { display: block; font-size: 12px; font-weight: 500; color: var(--ink); }
+.b-row em { font-style: normal; font-size: 10.5px; color: #8a7a6e; }
+.b-ok {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.b-solar-vis {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(150deg, #fff8df 0%, #f1e3ce 60%, #dce8f3 100%);
+  gap: 6px;
+}
+.b-float-chip {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 10.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.18);
+}
+.b-solar-orb { font-size: 40px; line-height: 1; }
+.b-solar-caption { font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
+
+/* Section 3: 4-Step Production Shell */
+.s-prod { padding-top: 110px; }
+.prod-shell {
+  position: relative;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  padding: 68px 36px 42px;
+  background: linear-gradient(180deg, #f3ead8 0%, #efe7da 32%, #dfe8f1 72%, #c9dcef 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+.steps-stage {
+  margin-top: 38px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.g-card {
+  background: rgba(255, 253, 249, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 18px 34px -26px rgba(40, 30, 20, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 0.35s var(--ease);
+}
+.g-card:hover { transform: translateY(-5px); }
+.g-card .lbl {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: #8a7a6e;
+  margin-bottom: 8px;
+}
+.g-card h5 {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.g-card p { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+/* Section 4: CTA + Footer */
+.s-foot { padding-top: 110px; }
+.cta-box {
+  position: relative;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  min-height: 360px;
+  padding: 56px;
+  display: flex;
+  align-items: flex-end;
+  background: linear-gradient(125deg, #efe4d5 0%, #f6f0e7 46%, #d5e2ef 100%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 36px 70px -48px rgba(59, 33, 22, 0.4);
+  isolation: isolate;
+}
+.cta-aura {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(50% 70% at 85% 25%, rgba(226, 135, 92, 0.34), transparent 70%),
+    radial-gradient(45% 65% at 75% 85%, rgba(127, 176, 122, 0.25), transparent 70%);
+}
+.cta-content h2 {
+  font-weight: 400;
+  font-size: clamp(44px, 6.8vw, 92px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.cta-content p {
+  max-width: 390px;
+  margin-top: 18px;
+  font-size: 14.5px;
+  color: #3d2e25;
+}
+
+.foot { padding: 64px 0 30px; }
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1.8fr repeat(2, 1fr) auto;
+  gap: 32px;
+  align-items: start;
+}
+.foot h6 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+.foot-about p {
+  font-size: 13px;
+  color: var(--text-muted);
+  max-width: 300px;
+  line-height: 1.6;
+}
+.foot ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.foot ul a {
+  font-size: 13px;
+  color: var(--text-muted);
+  position: relative;
+  display: inline-block;
+  transition: color 0.35s var(--ease);
+}
+.foot ul a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--ease);
+}
+.foot ul a:hover { color: var(--ink); }
+.foot ul a:hover::after { transform: scaleX(1); transform-origin: left; }
+.foot-mark svg { width: 40px; height: 40px; }
+
+.legal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 52px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: #8a7a6e;
+}
+
+/* ===== APP CARDS, AUTH, WIZARD, DASHBOARD (WARM GLASS — LIGHTWEIGHT) ===== */
+.card {
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius);
+  padding: 26px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  background: var(--pill);
+  color: var(--brown);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+/* Auth View */
+.auth-wrap {
+  max-width: 450px;
+  margin: 0 auto;
+  padding: 126px 16px 64px;
+}
+.auth-head-mark {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--pill);
+  padding: 5px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+}
+.auth-tab {
+  border: none;
+  background: transparent;
+  padding: 9px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+}
+.auth-tab.active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 4px 12px -4px rgba(42, 26, 18, 0.16);
+}
+
+/* Forms */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.form-group label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.input, .select {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.input:focus, .select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(201, 105, 59, 0.14);
+}
+
+/* Wizard Stepper */
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.step-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.step-item.active {
+  border-color: var(--brown);
+  background: var(--brown);
+  color: #f6ede2;
+  font-weight: 500;
+}
+.step-item.done {
+  border-color: var(--good-border);
+  background: var(--good-bg);
+  color: var(--good-text);
+}
+.step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pill);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.step-item.active .step-num { background: #f6ede2; color: var(--brown); }
+.step-item.done .step-num { background: var(--good); color: #fff; }
+
+/* Appliance Select Grid (Step 2) */
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.chip-card {
+  border: 1.5px solid #e5ddd3;
+  border-radius: 18px;
+  padding: 14px;
+  cursor: pointer;
+  background: #ffffff;
+  color: var(--ink);
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  text-align: left;
+}
+.chip-card:hover {
+  border-color: var(--brown);
+  background: #fffaf5;
+}
+.chip-card.selected {
+  border-color: var(--brown);
+  background: var(--brown);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(59, 33, 22, 0.14);
+}
+.chip-card .chip-icon { font-size: 22px; margin-bottom: 6px; display: block; }
+.chip-card .chip-name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.chip-card .chip-count { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+.chip-card.selected .chip-name,
+.chip-card.selected .chip-count { color: #ffffff; }
+.chip-card:focus-visible {
+  outline: 3px solid rgba(59, 33, 22, 0.28);
+  outline-offset: 2px;
+}
+
+/* Config Cards (Step 3 & 4) */
+.config-card {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 14px;
+  background: rgba(246, 240, 231, 0.55);
+}
+.config-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.config-card-head h4 { font-size: 15px; font-weight: 600; color: var(--ink); }
+
+.time-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.time-box {
+  background: rgba(255, 253, 249, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+}
+.time-box h5 { font-size: 13px; margin-bottom: 8px; color: var(--ink); }
+
+/* Status Banner */
+.status-banner {
+  border-radius: var(--radius);
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+  border: 1.5px solid;
+}
+.status-banner.GOOD { background: var(--good-bg); border-color: var(--good-border); color: var(--good-text); }
+.status-banner.MODERATE { background: var(--mod-bg); border-color: var(--mod-border); color: var(--mod-text); }
+.status-banner.HIGH { background: var(--high-bg); border-color: var(--high-border); color: var(--high-text); }
+.status-emoji { font-size: 46px; line-height: 1; }
+.status-banner h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.status-banner p { font-size: 13.5px; opacity: 0.92; }
+
+/* KPI & Grids */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 20px; }
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--glass-b);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-bottom: 6px; }
+.kpi-value { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
+.kpi-unit { font-size: 13px; color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+.kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+
+.chart-box { position: relative; height: 280px; width: 100%; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+th { background: var(--pill); color: var(--ink-2); font-size: 12px; font-weight: 600; }
+th:first-child { border-radius: 10px 0 0 10px; }
+th:last-child { border-radius: 0 10px 10px 0; }
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-est { background: var(--pill); color: var(--brown); }
+.badge-good { background: var(--good-bg); color: var(--good-text); border: 1px solid var(--good-border); }
+.badge-high { background: var(--high-bg); color: var(--high-text); border: 1px solid var(--high-border); }
+.badge-mod { background: var(--mod-bg); color: var(--mod-text); border: 1px solid var(--mod-border); }
+
+/* Recommendations */
+.rec-item {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.72);
+}
+.rec-item h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+.rec-item p { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+.rec-metrics { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; font-weight: 600; color: var(--good-text); }
+
+.wizard-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.info-note {
+  background: rgba(236, 227, 215, 0.65);
+  border: 1px solid var(--primary-border);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 12px 16px;
+  font-size: 12.5px;
+  margin-bottom: 18px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--brown);
+  color: #f6ede2;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  box-shadow: 0 16px 32px -12px rgba(42, 26, 18, 0.45);
+  transition: all 0.25s var(--ease);
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ===== WHAT-IF SIMULATOR (TERRACOTTA + GLASS) ===== */
+.sim-card {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(165deg, rgba(250, 241, 232, 0.85) 0%, rgba(255, 253, 249, 0.88) 45%, rgba(227, 237, 245, 0.62) 100%);
+}
+.sim-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.sim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--line);
+  color: var(--brown);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.sim-presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.sim-presets .btn.active {
+  background: var(--brown);
+  color: #f6ede2;
+  border-color: var(--brown);
+}
+.sim-live-panel {
+  background: rgba(255, 253, 249, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.sim-status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.sim-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: all 0.25s var(--ease);
+}
+.sim-status-pill.GOOD { background: var(--good-bg); border-color: var(--good-border); color: var(--good-text); }
+.sim-status-pill.MODERATE { background: var(--mod-bg); border-color: var(--mod-border); color: var(--mod-text); }
+.sim-status-pill.HIGH { background: var(--high-bg); border-color: var(--high-border); color: var(--high-text); }
+.sim-status-note { font-size: 12.5px; color: var(--text-muted); }
+
+.sim-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.sim-kpi {
+  background: rgba(246, 240, 231, 0.65);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.sim-kpi-label { font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-bottom: 2px; }
+.sim-kpi-val { font-size: 24px; font-weight: 500; letter-spacing: -0.025em; color: var(--ink); line-height: 1.25; }
+.sim-kpi-val small { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+.sim-val-good { color: var(--good-text); }
+.sim-val-warn { color: var(--high-text); }
+.sim-kpi-sub { font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
+.sim-kpi-sub.good { color: var(--good-text); }
+.sim-kpi-sub.warn { color: var(--high-text); }
+
+.sim-bars { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+.sim-bar-row {
+  display: grid;
+  grid-template-columns: 84px 1fr 78px;
+  align-items: center;
+  gap: 10px;
+}
+.sim-bar-label { font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.sim-bar-track {
+  height: 12px;
+  background: rgba(42, 26, 18, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.sim-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s var(--ease), background 0.2s ease;
+}
+.sim-bar-fill.fill-current { background: #a8988c; }
+.sim-bar-fill.fill-sim { background: linear-gradient(90deg, #e2875c, #d4612f); }
+.sim-bar-fill.fill-sim.saved { background: linear-gradient(90deg, #7fb07a, #527c4d); }
+.sim-bar-fill.fill-sim.higher { background: var(--high); }
+.sim-bar-num { font-size: 12.5px; font-weight: 600; color: var(--ink); text-align: right; }
+
+.sim-story-box {
+  background: linear-gradient(135deg, rgba(234, 243, 230, 0.8) 0%, rgba(246, 240, 231, 0.75) 100%);
+  border: 1px solid var(--good-border);
+  border-radius: 16px;
+  padding: 14px;
+}
+.sim-story-title { font-size: 12px; font-weight: 600; color: var(--good-text); margin-bottom: 10px; }
+.sim-story-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sim-story-item {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(82, 124, 77, 0.14);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sim-story-icon { font-size: 22px; line-height: 1; }
+.sim-story-num { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.2; }
+.sim-story-desc { font-size: 11px; color: var(--text-muted); }
+
+.sim-item {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px 17px;
+  margin-bottom: 10px;
+  background: rgba(255, 253, 249, 0.72);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.sim-item.modified { border-color: rgba(212, 97, 47, 0.35); background: #fff8f3; }
+.sim-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.sim-item-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.sim-item-meta { font-size: 12px; color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+.sim-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sim-slider-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  margin-bottom: 5px;
+}
+.sim-slider-group label strong { color: var(--brown); font-weight: 600; }
+
+.sim-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ecd8c9, #e5c3ab);
+  outline: none;
+  cursor: pointer;
+}
+.sim-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px solid #d4612f;
+  box-shadow: 0 4px 10px rgba(42, 26, 18, 0.18);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.sim-slider::-webkit-slider-thumb:hover { transform: scale(1.12); }
+.sim-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px solid #d4612f;
+  box-shadow: 0 4px 10px rgba(42, 26, 18, 0.18);
+  cursor: pointer;
+}
+
+.sim-alt-toggle {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--good-text);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+.sim-alt-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--good);
+  cursor: pointer;
+}
+
+.sim-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.sim-footnote { font-size: 11.5px; color: var(--text-muted); }
+
+/* ===== SOLAR ROOFTOP ROI SECTION (WARM GOLD & SKY) ===== */
+.solar-card {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(170deg, rgba(253, 245, 224, 0.88) 0%, rgba(255, 253, 249, 0.9) 42%, rgba(217, 232, 244, 0.6) 100%);
+}
+.solar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.solar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 247, 214, 0.92);
+  border: 1px solid rgba(184, 132, 36, 0.3);
+  color: #74500f;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.solar-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  background: rgba(255, 253, 249, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.solar-slider { background: linear-gradient(90deg, #f3e4b8, #ead08c); }
+.solar-slider::-webkit-slider-thumb { border-color: #b88424; }
+.solar-slider::-moz-range-thumb { border-color: #b88424; }
+.solar-slider-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+.solar-notice {
+  background: var(--mod-bg);
+  border: 1px solid var(--mod-border);
+  color: var(--mod-text);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+.solar-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.solar-kpi {
+  background: rgba(255, 253, 249, 0.88);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+.solar-kpi.highlight {
+  background: rgba(253, 245, 220, 0.92);
+  border-color: rgba(184, 132, 36, 0.35);
+}
+.solar-kpi-label { font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-bottom: 2px; }
+.solar-kpi-val { font-size: 22px; font-weight: 500; letter-spacing: -0.025em; color: var(--ink); line-height: 1.25; }
+.solar-kpi-val small { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+.solar-kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+.solar-chart-wrap {
+  background: rgba(255, 253, 249, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+.solar-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.solar-chart-head h4 { font-size: 14px; font-weight: 600; color: var(--ink); }
+.solar-chart-legend { font-size: 11.5px; color: var(--text-muted); display: inline-flex; align-items: center; }
+.dot-red, .dot-green {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.dot-red { background: var(--high); }
+.dot-green { background: var(--good); }
+
+/* ===== RESPONSIVE BREAKPOINTS ===== */
+@media (max-width: 1100px) {
+  .bento { grid-template-columns: 1fr 1fr; }
+  .b-big { grid-row: auto; grid-column: span 2; min-height: 400px; }
+  .steps-stage { grid-template-columns: 1fr 1fr; }
+  .foot-grid { grid-template-columns: 1fr 1fr 1fr; }
+  .foot-about { grid-column: span 3; }
+}
+
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .stepper { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: 1fr; }
+  .sim-kpi-grid, .sim-story-grid { grid-template-columns: 1fr; }
+  .solar-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 860px) {
+  .nav-l { display: none; }
+  .burger { display: flex; }
+  .topbar-inner { grid-template-columns: auto 1fr; }
+  .brand { justify-self: start; }
+  .hero-studio { grid-template-columns: 1fr; }
+  .studio-side { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.55); }
+}
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .container { padding: 92px 16px 56px; }
+  .hero { padding-top: 98px; }
+  .hero-card { border-radius: 24px; padding: 16px 12px; }
+  .hero-studio { border-radius: 20px; }
+  .studio-chat { padding: 18px 16px; }
+  .studio-bubble, .studio-ai { max-width: 94%; font-size: 12px; }
+  .studio-foot { flex-direction: column; align-items: flex-start; }
+  .studio-slider-demo { width: 100%; text-align: left; }
+  .s-bento, .s-prod, .s-foot { padding-top: 72px; }
+  .bento-shell, .prod-shell { padding: 44px 16px 20px; border-radius: 24px; }
+  .bento { grid-template-columns: 1fr; }
+  .b-big { grid-column: auto; min-height: 380px; padding: 22px; }
+  .steps-stage { grid-template-columns: 1fr; }
+  .cta-box { padding: 32px 22px; min-height: 300px; border-radius: 24px; }
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+  .foot-about { grid-column: span 2; }
+  .foot-mark { display: none; }
+  .legal { flex-direction: column; align-items: center; text-align: center; gap: 6px; margin-top: 36px; }
+  .grid-4, .grid-2, .time-split, .sim-sliders, .solar-controls, .solar-kpi-grid { grid-template-columns: 1fr; }
+  .sim-bar-row { grid-template-columns: 72px 1fr 68px; }
+  .status-banner { flex-direction: column; text-align: center; }
+  .user-pill { display: none !important; }
+  .topbar-actions .btn-sm { padding: 7px 12px; font-size: 12px; }
+}
+
+
+/* ===== Animated household energy illustration ===== */
+.energy-home-scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(220px, .82fr) minmax(280px, 1.18fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 34px);
+  overflow: hidden;
+  margin: 0 0 22px;
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 75% 48%, rgba(255,224,155,.55), transparent 34%),
+    linear-gradient(125deg, #fffaf0 0%, #f2f8f1 52%, #edf5fb 100%);
+  box-shadow: 0 18px 50px rgba(68, 91, 73, .09);
+}
+.energy-scene-copy { position: relative; z-index: 2; max-width: 360px; }
+.energy-scene-kicker {
+  display: inline-flex;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #e8f2e5;
+  color: #416b43;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.energy-scene-copy h2 {
+  margin: 12px 0 8px;
+  color: #342b23;
+  font-size: clamp(20px, 2.3vw, 29px);
+  line-height: 1.35;
+  font-weight: 700;
+}
+.energy-scene-copy p { color: #756b60; font-size: 13px; line-height: 1.8; }
+.energy-scene-stage {
+  position: relative;
+  min-height: 250px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.energy-scene-stage::before {
+  content: "";
+  position: absolute;
+  width: min(74%, 310px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.96), rgba(255,239,201,.55) 55%, transparent 72%);
+  z-index: -1;
+}
+.energy-house-emoji { position: relative; z-index: 2; display: grid; place-items: center; width: 190px; height: 190px; }
+.house-main { font-size: clamp(112px, 14vw, 164px); line-height: 1; filter: drop-shadow(0 14px 12px rgba(75,61,38,.16)); animation: house-bob 3.6s ease-in-out infinite; }
+.house-spark { position: absolute; z-index: 3; top: 24px; right: 30px; font-size: 43px; filter: drop-shadow(0 3px 6px rgba(239,164,38,.3)); animation: spark-pop 1.8s ease-in-out infinite; }
+.house-glow { position: absolute; bottom: 9px; width: 125px; height: 22px; border-radius: 50%; background: rgba(90,113,77,.16); filter: blur(8px); z-index: -1; }
+.energy-smoke {
+  position: absolute;
+  z-index: 1;
+  left: 46%;
+  top: 23%;
+  padding: 7px 10px;
+  border: 1px solid rgba(135,151,151,.22);
+  border-radius: 18px;
+  background: rgba(255,255,255,.78);
+  color: #73858a;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 7px 18px rgba(74,96,100,.08);
+  animation: smoke-rise 3.6s ease-in-out infinite;
+}
+.smoke-two { left: 56%; top: 30%; animation-delay: 1.1s; transform: scale(.82); }
+.smoke-three { left: 50%; top: 16%; padding: 0; border: 0; background: transparent; font-size: 21px; opacity: .75; animation-delay: 2s; }
+.energy-coin {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #d7a33e;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff3bd, #e9b84e);
+  color: #875b13;
+  font-size: 17px;
+  font-weight: 800;
+  box-shadow: 0 5px 12px rgba(155,112,35,.2);
+  animation: coin-drift 3.8s ease-in-out infinite;
+}
+.coin-one { right: 18%; bottom: 25%; }
+.coin-two { right: 8%; bottom: 43%; animation-delay: 1.25s; transform: scale(.82); }
+.coin-three { left: 18%; bottom: 24%; font-size: 18px; animation-delay: 2s; }
+.energy-float-label {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 7px;
+  min-width: 132px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 14px;
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 8px 24px rgba(65,78,62,.1);
+  backdrop-filter: blur(8px);
+  animation: label-hover 4s ease-in-out infinite;
+}
+.energy-float-label > span { grid-row: span 2; font-size: 22px; }
+.energy-float-label b { color: #3d4a3e; font-size: 12px; }
+.energy-float-label small { color: #788078; font-size: 9px; }
+.co2-label { top: 10px; right: 2%; }
+.money-label { bottom: 5px; left: 1%; animation-delay: 1.4s; }
+.energy-scene-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(104,124,99,.14);
+  color: #657166;
+  font-size: 11px;
+}
+.energy-scene-foot > span { display: inline-flex; align-items: center; gap: 6px; }
+.energy-scene-foot small { margin-left: auto; color: #8a9189; font-size: 10px; }
+.scene-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.scene-dot-co2 { background: #8ca6a8; }
+.scene-dot-money { background: #d7a33e; }
+@keyframes house-bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
+@keyframes spark-pop { 0%,100% { transform: scale(.88) rotate(-8deg); } 50% { transform: scale(1.12) rotate(8deg); } }
+@keyframes smoke-rise { 0% { opacity: 0; translate: 0 15px; scale: .72; } 25% { opacity: .9; } 100% { opacity: 0; translate: 12px -48px; scale: 1.12; } }
+@keyframes coin-drift { 0%,100% { translate: 0 0; rotate: -8deg; } 50% { translate: 8px -18px; rotate: 12deg; } }
+@keyframes label-hover { 0%,100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@media (max-width: 700px) {
+  .energy-home-scene { grid-template-columns: 1fr; gap: 6px; padding: 22px 18px 16px; border-radius: 22px; }
+  .energy-scene-copy { max-width: none; text-align: center; }
+  .energy-scene-stage { min-height: 225px; }
+  .energy-house-emoji { width: 170px; height: 170px; }
+  .house-main { font-size: 130px; }
+  .house-spark { top: 22px; right: 22px; }
+  .co2-label { right: 0; top: 4px; }
+  .money-label { left: 0; bottom: 0; }
+  .energy-scene-foot { justify-content: center; text-align: center; }
+  .energy-scene-foot small { flex-basis: 100%; margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .house-main, .house-spark, .energy-smoke, .energy-coin, .energy-float-label { animation: none !important; }
+  .energy-smoke { opacity: .75; }
+}
+
+
+/* CLICKCAMP 3S brand concept */
+.three-s-concept {
+  margin: 22px auto 4px;
+  padding: 18px 20px;
+  max-width: 760px;
+  border: 1px solid rgba(37, 99, 235, .16);
+  border-radius: 18px;
+  background: linear-gradient(110deg, rgba(239,246,255,.92), rgba(255,255,255,.88));
+  box-shadow: 0 10px 28px rgba(37, 99, 235, .06);
+}
+.three-s-label { display: block; margin-bottom: 6px; color: var(--primary); font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.three-s-concept h2 { color: var(--text); font-family: 'Inter Tight', 'Noto Sans Thai', sans-serif; font-size: clamp(17px, 2.2vw, 23px); line-height: 1.35; font-weight: 700; }
+.three-s-concept h2 span { color: var(--primary); }
+.three-s-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.three-s-points > span { display: flex; flex-direction: column; gap: 2px; color: var(--primary-dark); font-size: 12px; font-weight: 700; }
+.three-s-points b { color: #8aa8d9; font-size: 10px; letter-spacing: .08em; }
+.three-s-points small { color: var(--text-muted); font-size: 10px; font-weight: 400; }
+@media (max-width: 640px) {
+  .three-s-concept { margin-top: 18px; padding: 16px; }
+  .three-s-points { grid-template-columns: 1fr; gap: 9px; }
+  .three-s-points > span { display: grid; grid-template-columns: 25px 1fr; align-items: baseline; }
+  .three-s-points small { grid-column: 2; }
+}
+
+
+/* Centered authentication popup — follows the CLICKCAMP editorial theme */
+.auth-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  background: rgba(42, 26, 18, 0.28);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+.auth-wrap > .card {
+  position: relative;
+  width: min(100%, 450px);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  margin: auto;
+  padding: clamp(22px, 4vw, 30px);
+  background: rgba(255, 253, 249, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 26px;
+  box-shadow: 0 24px 80px rgba(42, 26, 18, 0.2);
+}
+.auth-wrap .card-title,
+.auth-wrap .form-group label { color: var(--ink); }
+.auth-wrap .card-desc,
+.auth-wrap p { color: var(--text-muted); }
+.auth-wrap .input { font-family: 'Inter Tight', 'Noto Sans Thai', sans-serif; }
+.auth-wrap .auth-tab.active { background: var(--surface); color: var(--primary-dark); }
+.auth-wrap .auth-tab { font-family: 'Inter Tight', 'Noto Sans Thai', sans-serif; }
+@media (max-height: 620px) {
+  .auth-wrap { align-items: flex-start; }
+}
+
+
+/* Close control for the authentication popup */
+.auth-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 20;
+  pointer-events: auto;
+  touch-action: manipulation;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(42, 26, 18, .1);
+  border-radius: 50%;
+  background: rgba(246, 240, 231, .9);
+  color: var(--ink);
+  font: 400 25px/1 'Inter Tight', 'Noto Sans Thai', sans-serif;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.auth-close:hover {
+  background: #e9dfd2;
+  transform: rotate(90deg);
+}
+.auth-close:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+
+/* CLICKCAMP home-first landing refresh: animated house is the main visual */
+.cc-home-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(104px, 12vw, 148px) 0 30px;
+  background:
+    radial-gradient(ellipse at 76% 38%, rgba(93, 174, 193, .17), transparent 38%),
+    linear-gradient(135deg, #f7fbfa 0%, #edf5f2 52%, #f7f9f4 100%);
+}
+.cc-home-hero::before {
+  content: "";
+  position: absolute;
+  width: 560px;
+  height: 560px;
+  right: -220px;
+  top: -230px;
+  border: 1px solid rgba(40,127,165,.10);
+  border-radius: 50%;
+  box-shadow: 0 0 0 55px rgba(40,127,165,.025), 0 0 0 110px rgba(40,127,165,.02);
+  pointer-events: none;
+}
+.cc-hero-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(300px, .86fr) minmax(440px, 1.14fr);
+  align-items: center;
+  gap: clamp(18px, 4vw, 64px);
+  min-height: min(690px, calc(100svh - 115px));
+}
+.cc-hero-copy { position: relative; z-index: 3; max-width: 590px; padding: 24px 0 34px; }
+.cc-hero-overline { margin: 28px 0 12px; color: #39758a; font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+.cc-hero-title {
+  margin: 0;
+  color: #183b49;
+  font-size: clamp(42px, 5.5vw, 76px);
+  line-height: 1.2;
+  letter-spacing: -.055em;
+  font-weight: 800;
+}
+.cc-hero-title span { color: #2385a5; }
+.cc-hero-description { max-width: 470px; margin: 22px 0 0; color: #627780; font-size: clamp(14px, 1.35vw, 17px); line-height: 1.9; }
+.cc-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.cc-main-cta {
+  min-height: 58px;
+  padding: 0 25px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #167da2, #226b8a);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 13px 28px rgba(34,107,138,.22);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.cc-main-cta span { display: inline-block; margin-left: 14px; font-size: 20px; transition: transform .25s ease; }
+.cc-main-cta:hover { transform: translateY(-3px); box-shadow: 0 18px 34px rgba(34,107,138,.28); }
+.cc-main-cta:hover span { transform: translateX(4px); }
+.cc-hero-note { display: flex; align-items: center; gap: 9px; margin-top: 25px; color: #7a8d91; font-size: 11px; letter-spacing: .015em; }
+.cc-note-dot { width: 7px; height: 7px; border-radius: 50%; background: #64a58c; box-shadow: 0 0 0 5px rgba(100,165,140,.12); }
+.cc-house-visual {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 570px;
+  border: 1px solid rgba(255,255,255,.76);
+  border-radius: 42px;
+  background:
+    radial-gradient(ellipse at 50% 58%, rgba(255,255,255,.88), rgba(255,255,255,.34) 44%, transparent 70%),
+    linear-gradient(145deg, rgba(222,240,239,.78), rgba(235,243,235,.34));
+  box-shadow: 0 28px 80px rgba(41,91,103,.10), inset 0 1px 0 rgba(255,255,255,.9);
+  overflow: hidden;
+}
+.cc-house-visual::before, .cc-house-visual::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border: 1px solid rgba(40,127,165,.11);
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.cc-house-visual::before { width: 78%; }
+.cc-house-visual::after { width: 100%; border-style: dashed; opacity: .55; }
+.cc-visual-orbit { position: absolute; border: 1px solid rgba(40,127,165,.12); border-radius: 50%; pointer-events: none; }
+.orbit-one { width: 88%; height: 72%; transform: rotate(-16deg); }
+.orbit-two { width: 70%; height: 92%; transform: rotate(25deg); border-style: dashed; opacity: .55; }
+.cc-house-glow { position: absolute; width: 54%; height: 28%; bottom: 13%; border-radius: 50%; background: rgba(61,147,168,.18); filter: blur(35px); animation: cc-glow-pulse 4s ease-in-out infinite; }
+.cc-house-mark { position: relative; z-index: 2; width: min(82%, 470px); transform-origin: 50% 75%; animation: cc-house-float 5.5s ease-in-out infinite; filter: drop-shadow(0 18px 18px rgba(35,84,98,.10)); }
+.cc-house-mark svg { display: block; width: 100%; overflow: visible; }
+.cc-house-bolt { transform-origin: 350px 250px; animation: cc-bolt-pulse 2.6s ease-in-out infinite; }
+.cc-cloud {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255,255,255,.92);
+  border-radius: 18px;
+  background: rgba(255,255,255,.83);
+  color: #71888d;
+  box-shadow: 0 12px 30px rgba(44,86,94,.10);
+  backdrop-filter: blur(10px);
+  animation: cc-cloud-rise 5s ease-in-out infinite;
+}
+.cc-cloud b { color: #526f78; font-size: 16px; }
+.cc-cloud small { color: #91a2a4; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.cc-cloud-one { top: 11%; left: 8%; }
+.cc-cloud-two { top: 23%; right: 5%; animation-delay: 1.7s; }
+.cc-cloud-three { top: 5%; right: 32%; padding: 8px 11px; opacity: .72; animation-delay: 3s; }
+.cc-coin {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border: 2px solid #c78f35;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #fff5c9, #edbd59 65%, #d99a35);
+  color: #875718;
+  font-size: 21px;
+  font-weight: 900;
+  box-shadow: 0 8px 18px rgba(157,111,38,.20), inset 0 2px 3px rgba(255,255,255,.75);
+  animation: cc-coin-flight 4.8s ease-in-out infinite;
+}
+.cc-coin-one { left: 11%; bottom: 25%; }
+.cc-coin-two { right: 13%; bottom: 28%; animation-delay: .8s; }
+.cc-coin-three { right: 8%; top: 42%; width: 34px; height: 34px; font-size: 17px; animation-delay: 1.6s; }
+.cc-coin-four { left: 22%; top: 39%; width: 31px; height: 31px; font-size: 16px; animation-delay: 2.3s; }
+.cc-coin-five { right: 28%; top: 13%; width: 29px; height: 29px; font-size: 15px; animation-delay: 3.1s; }
+.cc-visual-label {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 15px;
+  border: 1px solid rgba(255,255,255,.94);
+  border-radius: 17px;
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 10px 26px rgba(44,86,94,.10);
+  backdrop-filter: blur(12px);
+}
+.cc-visual-label > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.cc-visual-label b { color: #284d59; font-size: 12px; }
+.cc-visual-label small { color: #8b9a9d; font-size: 9px; }
+.cc-label-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #e8f1f1; color: #54828a; font-size: 21px; font-weight: 800; }
+.cc-label-carbon { top: 48%; left: 2%; }
+.cc-label-money { right: 2%; bottom: 12%; }
+.cc-visual-caption { position: absolute; bottom: 22px; color: #91a7a8; font-size: 9px; font-weight: 800; letter-spacing: .18em; }
+.cc-hero-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0 0; border-top: 1px solid rgba(56,105,117,.13); color: #829497; font-size: 10px; letter-spacing: .04em; }
+.cc-hero-bottom > span:first-child { color: #4b7e8b; font-weight: 800; letter-spacing: .12em; }
+.cc-hero-bottom a { color: #397d91; font-weight: 700; text-decoration: none; }
+.cc-learning-strip { padding: 88px 0 92px; background: #fff; }
+.cc-learning-heading { max-width: 650px; margin: 0 auto 30px; text-align: center; }
+.cc-learning-heading h2 { margin: 12px 0 8px; color: #1b414d; font-size: clamp(25px, 3vw, 36px); line-height: 1.35; }
+.cc-learning-heading p { margin: 0; color: #849397; font-size: 13px; line-height: 1.8; }
+.cc-learning-cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; max-width: 960px; margin: 0 auto; }
+.cc-learning-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  padding: 27px 30px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  text-decoration: none;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.cc-learning-card:hover { transform: translateY(-5px); box-shadow: 0 18px 42px rgba(35,77,87,.10); }
+.cc-learning-blue { background: linear-gradient(135deg, #edf6fa, #f6fafb); border-color: #e0edf1; }
+.cc-learning-green { background: linear-gradient(135deg, #eef7f0, #f8fbf7); border-color: #e2eee4; }
+.cc-learning-icon { position: absolute; top: 24px; right: 27px; font-size: 34px; }
+.cc-learning-tag { color: #6d929e; font-size: 9px; font-weight: 800; letter-spacing: .15em; }
+.cc-learning-card strong { margin-top: 13px; color: #244b58; font-size: 22px; }
+.cc-learning-desc { max-width: 390px; margin-top: 7px; color: #74878d; font-size: 12px; line-height: 1.8; }
+.cc-learning-link { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 18px; color: #397e91; font-size: 11px; font-weight: 800; }
+.cc-learning-link b { font-size: 17px; }
+@keyframes cc-house-float { 0%,100% { transform: translateY(0) rotate(-.7deg); } 50% { transform: translateY(-13px) rotate(.7deg); } }
+@keyframes cc-glow-pulse { 0%,100% { opacity: .55; transform: scale(.94); } 50% { opacity: .95; transform: scale(1.08); } }
+@keyframes cc-bolt-pulse { 0%,100% { opacity: .85; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes cc-cloud-rise { 0%,100% { transform: translateY(0); opacity: .86; } 50% { transform: translateY(-16px); opacity: 1; } }
+@keyframes cc-coin-flight { 0%,100% { transform: translate(0,0) rotate(-8deg); } 50% { transform: translate(13px,-24px) rotate(12deg); } }
+@media (max-width: 900px) {
+  .cc-hero-layout { grid-template-columns: 1fr; gap: 8px; min-height: 0; }
+  .cc-hero-copy { max-width: 720px; margin: 0 auto; padding: 10px 0 0; text-align: center; }
+  .cc-hero-description { margin-left: auto; margin-right: auto; }
+  .cc-hero-actions, .cc-hero-note { justify-content: center; }
+  .cc-house-visual { width: min(100%, 650px); min-height: 480px; margin: 0 auto; }
+  .cc-hero-bottom { max-width: 650px; margin: 0 auto; }
+}
+@media (max-width: 600px) {
+  .cc-home-hero { padding: 96px 0 24px; }
+  .cc-hero-overline { margin-top: 18px; font-size: 11px; }
+  .cc-hero-title { font-size: clamp(38px, 11vw, 54px); }
+  .cc-hero-description { max-width: 440px; margin-top: 14px; font-size: 13px; }
+  .cc-hero-actions { margin-top: 22px; }
+  .cc-main-cta { width: 100%; justify-content: center; min-height: 54px; }
+  .cc-house-visual { min-height: 360px; border-radius: 27px; }
+  .cc-house-mark { width: 88%; }
+  .cc-cloud { padding: 7px 9px; border-radius: 13px; gap: 4px; }
+  .cc-cloud b { font-size: 12px; }
+  .cc-cloud small { font-size: 6px; }
+  .cc-cloud-one { top: 12%; left: 3%; }
+  .cc-cloud-two { top: 25%; right: 2%; }
+  .cc-cloud-three { top: 5%; right: 30%; }
+  .cc-coin { width: 33px; height: 33px; font-size: 16px; }
+  .cc-coin-three, .cc-coin-four, .cc-coin-five { width: 25px; height: 25px; font-size: 13px; }
+  .cc-label-carbon { top: 52%; left: 1%; }
+  .cc-label-money { right: 1%; bottom: 10%; }
+  .cc-visual-label { padding: 7px 9px; gap: 6px; }
+  .cc-label-icon { width: 27px; height: 27px; font-size: 16px; }
+  .cc-visual-label b { font-size: 10px; }
+  .cc-visual-label small { font-size: 7px; }
+  .cc-visual-caption { bottom: 12px; font-size: 7px; }
+  .cc-hero-bottom { flex-wrap: wrap; justify-content: center; text-align: center; padding-top: 16px; }
+  .cc-hero-bottom > span:nth-child(2) { display: none; }
+  .cc-learning-strip { padding: 58px 0 62px; }
+  .cc-learning-cards { grid-template-columns: 1fr; gap: 12px; }
+  .cc-learning-card { min-height: 190px; padding: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-house-mark, .cc-house-glow, .cc-house-bolt, .cc-cloud, .cc-coin { animation: none !important; }
+  .cc-main-cta, .cc-learning-card { transition: none !important; }
+}
+
+/* Standalone performance and overflow safeguards */
+html, body { max-width: 100%; overflow-x: clip; }
+.cc-house-visual { width: 100%; max-width: 100%; min-width: 0; contain: layout paint; }
+.cc-hero-layout, .cc-hero-copy, .cc-house-visual, .bento-grid, .stage, .foot-grid { min-width: 0; }
+img, svg, video, canvas { max-width: 100%; }
+@media (max-width: 640px) {
+  .cc-house-visual { min-height: clamp(350px, 105vw, 460px); border-radius: 28px; }
+  .cc-house-mark { width: min(78%, 390px); }
+  .cc-cloud { padding: 7px 10px; }
+  .cc-coin { width: 36px; height: 36px; font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
@@ -759,10 +2909,1739 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="js/config.js"></script>
-  <script src="js/calc.js"></script>
-  <script src="js/agents.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+// CLICKCAMP Configuration & Constants
+// Connected to Supabase project: clickcamp (ap-southeast-1)
+window.CLICKCAMP_CONFIG = {
+  SUPABASE_URL: 'https://fwkguwmxrcdrrscpdxzt.supabase.co',
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3a2d1d214cmNkcnJzY3BkeHp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NjE4NjUsImV4cCI6MjExMzIzNzg2NX0.lnyqhFLY-HMJy5vCrCOM0bXcPjGMvXbFaMty9EiWGvg',
+  // Default factors from idea3-carbon-footprint.csv (GLS Thailand)
+  EMISSION_FACTOR_KWH: 0.475, // kgCO2eq/kWh
+  ELECTRICITY_PRICE_THB: 5.0, // บาท/kWh
+  SOLAR_SUN_HOURS: 4.5,       // ชม./วัน (ค่าเฉลี่ยประเทศไทย)
+  SOLAR_SQM_PER_KW: 6.5,      // ตร.ม. ต่อ 1 kWp
+  SOLAR_COST_PER_KW: 35000    // บาท/kWp (ประมาณการติดตั้งทั่วไป)
+};
+
+  </script>
+  <script>
+// CLICKCAMP Deterministic Energy & Carbon Calculation Engine
+// Uses ONLY verified formulas and reference factors from Supabase CSV datasets.
+window.ClickCampCalc = (function () {
+  const WEEKS_PER_YEAR = 52;
+  const MONTHS_PER_YEAR = 12;
+
+  function buildTimeOptions() {
+    const opts = [{ value: 0, label: 'ไม่ได้ใช้งาน (0 ชม.)' }, { value: 0.25, label: 'น้อยกว่า 30 นาที (~15 นาที)' }, { value: 0.5, label: '30 นาที (0.5 ชม.)' }];
+    for (let h = 1; h <= 24; h += 0.5) {
+      if (h === 24.5) break;
+      const label = Number.isInteger(h) ? `${h} ชั่วโมง` : `${Math.floor(h)} ชม. 30 นาที`;
+      opts.push({ value: h, label });
+    }
+    return opts;
+  }
+
+  function calculateHousehold(household, appliances, emissionFactor, pricePerKwh, refHouseholds) {
+    const ef = Number(emissionFactor || 0.475);
+    const price = Number(pricePerKwh || 5.0);
+    const wdPerWeek = Number(household.weekdays_per_week || 5);
+    const hdPerWeek = Number(household.holidays_per_week || 2);
+
+    const wdDaysYear = wdPerWeek * WEEKS_PER_YEAR;
+    const hdDaysYear = hdPerWeek * WEEKS_PER_YEAR;
+
+    let weekdayYearlyKwh = 0;
+    let holidayYearlyKwh = 0;
+
+    const breakdown = appliances.map(a => {
+      const watt = Number(a.watt_each || 0);
+      const qty = Math.max(1, Number(a.quantity || 1));
+      const wdHrs = Math.max(0, Number(a.weekday_hours || 0));
+      const hdHrs = Math.max(0, Number(a.holiday_hours || 0));
+
+      // Deterministic formula: kWh = (Watt * Usage Hours * Quantity) / 1000
+      const wdDayKwh = (watt * wdHrs * qty) / 1000;
+      const hdDayKwh = (watt * hdHrs * qty) / 1000;
+
+      const wdYr = wdDayKwh * wdDaysYear;
+      const hdYr = hdDayKwh * hdDaysYear;
+      const yrKwh = wdYr + hdYr;
+      const moKwh = yrKwh / MONTHS_PER_YEAR;
+      const moCost = moKwh * price;
+      const moCo2 = moKwh * ef;
+
+      weekdayYearlyKwh += wdYr;
+      holidayYearlyKwh += hdYr;
+
+      return {
+        ...a,
+        wdDayKwh,
+        hdDayKwh,
+        weekdayMonthlyKwh: wdYr / MONTHS_PER_YEAR,
+        holidayMonthlyKwh: hdYr / MONTHS_PER_YEAR,
+        monthlyKwh: moKwh,
+        yearlyKwh: yrKwh,
+        monthlyCostThb: moCost,
+        monthlyCo2Kg: moCo2,
+        yearlyCo2Kg: yrKwh * ef
+      };
+    }).sort((a, b) => b.monthlyKwh - a.monthlyKwh);
+
+    const yearlyKwh = weekdayYearlyKwh + holidayYearlyKwh;
+    const monthlyKwh = yearlyKwh / MONTHS_PER_YEAR;
+    const weekdayMonthlyKwh = weekdayYearlyKwh / MONTHS_PER_YEAR;
+    const holidayMonthlyKwh = holidayYearlyKwh / MONTHS_PER_YEAR;
+    const monthlyCostThb = monthlyKwh * price;
+    const yearlyCostThb = yearlyKwh * price;
+    const monthlyCo2Kg = monthlyKwh * ef;
+    const yearlyCo2Kg = yearlyKwh * ef;
+
+    const status = evaluateStatus(monthlyKwh, household, refHouseholds);
+
+    return {
+      breakdown,
+      monthlyKwh,
+      yearlyKwh,
+      weekdayMonthlyKwh,
+      holidayMonthlyKwh,
+      monthlyCostThb,
+      yearlyCostThb,
+      monthlyCo2Kg,
+      yearlyCo2Kg,
+      emissionFactor: ef,
+      pricePerKwh: price,
+      refAvgKwh: status.refAvgKwh,
+      refCount: status.refCount,
+      statusLevel: status.statusLevel,
+      statusTitle: status.statusTitle,
+      statusEmoji: status.statusEmoji,
+      statusMessage: status.statusMessage
+    };
+  }
+
+  function evaluateStatus(monthlyKwh, household, refHouseholds) {
+    const sameTypeRefs = (refHouseholds || []).filter(h => h.home_type === household.home_type && Number(h.kwh_month_avg) > 0);
+    let refAvgKwh = null;
+    let statusLevel = 'MODERATE';
+    let statusTitle = 'ปานกลาง (ควรปรับปรุงบางจุด)';
+    let statusEmoji = '😐';
+    let statusMessage = 'ข้อมูลอ้างอิงประเภทบ้านนี้ยังมีจำนวนจำกัด กรุณาดูรายละเอียดอุปกรณ์ที่ใช้ไฟสูงสุดด้านล่าง';
+
+    if (sameTypeRefs.length >= 2) {
+      refAvgKwh = sameTypeRefs.reduce((s, r) => s + Number(r.kwh_month_avg), 0) / sameTypeRefs.length;
+      const ratio = monthlyKwh / refAvgKwh;
+
+      if (ratio <= 0.9) {
+        statusLevel = 'GOOD';
+        statusTitle = 'ดีมาก (ใช้พลังงานได้อย่างมีประสิทธิภาพ)';
+        statusEmoji = '😊';
+        statusMessage = `การใช้ไฟของคุณ (~${monthlyKwh.toFixed(1)} kWh/เดือน) ต่ำกว่าค่าเฉลี่ย${household.home_type}ในฐานข้อมูล (${refAvgKwh.toFixed(1)} kWh/เดือน)`;
+      } else if (ratio <= 1.2) {
+        statusLevel = 'MODERATE';
+        statusTitle = 'ปานกลาง (มีโอกาสลดค่าไฟเพิ่มได้)';
+        statusEmoji = '😐';
+        statusMessage = `การใช้ไฟของคุณ (~${monthlyKwh.toFixed(1)} kWh/เดือน) ใกล้เคียงค่าเฉลี่ย${household.home_type}ในฐานข้อมูล (${refAvgKwh.toFixed(1)} kWh/เดือน)`;
+      } else {
+        statusLevel = 'HIGH';
+        statusTitle = 'ใช้ไฟสูง (ควรเร่งปรับปรุงเพื่อลดค่าไฟและ CO₂)';
+        statusEmoji = '😟';
+        statusMessage = `การใช้ไฟของคุณ (~${monthlyKwh.toFixed(1)} kWh/เดือน) สูงกว่าค่าเฉลี่ย${household.home_type}ในฐานข้อมูล (${refAvgKwh.toFixed(1)} kWh/เดือน) แนะนำเริ่มลดที่อุปกรณ์อันดับต้นๆ`;
+      }
+    }
+
+    return {
+      refAvgKwh,
+      refCount: sameTypeRefs.length,
+      statusLevel,
+      statusTitle,
+      statusEmoji,
+      statusMessage
+    };
+  }
+
+  function findBestAlternative(item, carbonFactors) {
+    const sameCategory = (carbonFactors || []).filter(cf =>
+      cf.type === 'electricity' && cf.item_th === item.appliance_th && Number(cf.watt) > 0
+    );
+    return sameCategory
+      .filter(cf => Number(cf.watt) < Number(item.watt_each) * 0.9)
+      .sort((a, b) => Number(a.watt) - Number(b.watt))[0] || null;
+  }
+
+  function getCarbonEquivalents(co2KgPerMonth, emissionFactor) {
+    const co2Mo = Math.max(0, Number(co2KgPerMonth || 0));
+    const co2Yr = co2Mo * MONTHS_PER_YEAR;
+    const ef = Number(emissionFactor || 0.475);
+    const chargeCo2 = 0.015 * ef; // ~15 Wh per full smartphone charge
+    return {
+      treesPerYear: co2Yr / 10,        // ~10 kgCO2/ต้น/ปี (ค่าประมาณต้นไม้ในไทย)
+      carKmPerMonth: co2Mo / 0.192,    // ~0.192 kgCO2/กม. (รถยนต์นั่งส่วนบุคคลเฉลี่ย)
+      phoneChargesPerMonth: chargeCo2 > 0 ? co2Mo / chargeCo2 : 0
+    };
+  }
+
+  function generateRecommendations(result, carbonFactors) {
+    const recs = [];
+    const ef = result.emissionFactor;
+    const price = result.pricePerKwh;
+    const top = result.breakdown.slice(0, 3);
+
+    top.forEach((item, idx) => {
+      if (item.monthlyKwh <= 0) return;
+
+      // Check if there is a lower-watt option of the same appliance in carbon_factors
+      const betterOpt = findBestAlternative(item, carbonFactors);
+
+      if (betterOpt) {
+        const ratio = (Number(item.watt_each) - Number(betterOpt.watt)) / Number(item.watt_each);
+        const saveMoKwh = item.monthlyKwh * ratio;
+        const saveMoBaht = saveMoKwh * price;
+        const saveMoCo2 = saveMoKwh * ef;
+
+        recs.push({
+          title: `#${idx + 1} ลดการใช้ไฟจาก ${item.appliance_th} (${item.option || 'รุ่นปัจจุบัน'})`,
+          reason: `เป็นอุปกรณ์ที่ใช้ไฟสูงสุดอันดับ ${idx + 1} ของบ้าน (~${item.monthlyKwh.toFixed(1)} kWh/เดือน, ${item.monthlyCo2Kg.toFixed(1)} kgCO₂e/เดือน) จากฐานข้อมูลพบตัวเลือกที่กินไฟน้อยกว่าคือ "${betterOpt.option}" (${Number(betterOpt.watt).toFixed(0)} W เทียบกับ ${Number(item.watt_each).toFixed(0)} W)`,
+          action: `พิจารณาเปลี่ยนเป็นรุ่นประสิทธิภาพสูงขึ้น (${betterOpt.option}) หรือบำรุงรักษา/ล้างทำความสะอาดอย่างสม่ำเสมอ`,
+          saveMoKwh,
+          saveMoBaht,
+          saveMoCo2
+        });
+      } else {
+        // Behavioral estimate: reduce usage by 15%
+        const saveMoKwh = item.monthlyKwh * 0.15;
+        const saveMoBaht = saveMoKwh * price;
+        const saveMoCo2 = saveMoKwh * ef;
+
+        recs.push({
+          title: `#${idx + 1} บริหารเวลาใช้งาน ${item.appliance_th}`,
+          reason: `เป็นอุปกรณ์ที่ใช้ไฟสูงสุดอันดับ ${idx + 1} ของบ้าน (~${item.monthlyKwh.toFixed(1)} kWh/เดือน, ${item.monthlyCo2Kg.toFixed(1)} kgCO₂e/เดือน) เปิดใช้วันธรรมดา ${item.weekday_hours} ชม./วัน และวันหยุด ${item.holiday_hours} ชม./วัน`,
+          action: `ทดลองลดเวลาเปิดใช้งานลงประมาณ 15% หรือตั้งเวลาปิดอัตโนมัติเมื่อไม่ใช้งาน`,
+          saveMoKwh,
+          saveMoBaht,
+          saveMoCo2
+        });
+      }
+    });
+
+    if (result.holidayMonthlyKwh > result.weekdayMonthlyKwh * 0.6 && result.holidayMonthlyKwh > 0) {
+      recs.push({
+        title: 'สังเกตการใช้ไฟช่วงวันหยุดสูงเป็นพิเศษ',
+        reason: `สัดส่วนไฟในวันหยุดคิดเป็นประมาณ ${((result.holidayMonthlyKwh / result.monthlyKwh) * 100).toFixed(0)}% ของทั้งเดือน แม้จำนวนวันหยุดจะน้อยกว่าวันธรรมดา`,
+        action: 'แนะนำตรวจสอบการเปิดเครื่องปรับอากาศหรือเครื่องใช้ไฟฟ้าพร้อมกันหลายห้องในช่วงวันหยุด และใช้พัดลมช่วยหมุนเวียนอากาศ',
+        saveMoKwh: result.holidayMonthlyKwh * 0.1,
+        saveMoBaht: result.holidayMonthlyKwh * 0.1 * price,
+        saveMoCo2: result.holidayMonthlyKwh * 0.1 * ef
+      });
+    }
+
+    return recs;
+  }
+
+  return {
+    buildTimeOptions,
+    calculateHousehold,
+    evaluateStatus,
+    findBestAlternative,
+    getCarbonEquivalents,
+    generateRecommendations
+  };
+})();
+
+  </script>
+  <script>
+// CLICKCAMP Multi-Agent Architecture (6 Coordinated Agents)
+// Note: All savings and reductions are clearly labeled as ESTIMATES based on CSV factors.
+
+window.ClickCampAgents = (function () {
+  const cfg = () => window.CLICKCAMP_CONFIG;
+
+  // 1. Energy Analyst Agent
+  function energyAnalystAgent(household, appliances, logs) {
+    const actualLogs = (logs || []).filter(l => l.data_source === 'actual');
+    const avgKwhMonth = actualLogs.length > 0
+      ? actualLogs.reduce((s, l) => s + Number(l.kwh_used), 0) / actualLogs.length
+      : Number(household.kwh_month_avg || 0);
+    const maxKwhMonth = Number(household.kwh_month_max || avgKwhMonth * 1.25);
+    const peakRatio = avgKwhMonth > 0 ? maxKwhMonth / avgKwhMonth : 1;
+
+    const sorted = [...(appliances || [])].sort(
+      (a, b) => Number(b.kwh_per_month_est || 0) - Number(a.kwh_per_month_est || 0)
+    );
+    const topAppliance = sorted[0] || null;
+
+    return {
+      agent: 'Energy Analyst Agent',
+      summary: `ใช้ไฟเฉลี่ย ${avgKwhMonth.toFixed(1)} kWh/เดือน (สูงสุด ${maxKwhMonth.toFixed(1)} kWh/เดือน)`,
+      avgKwhMonth,
+      maxKwhMonth,
+      estMonthlyCost: avgKwhMonth * cfg().ELECTRICITY_PRICE_THB,
+      estYearlyKwh: avgKwhMonth * 12,
+      peakRatio,
+      topAppliance,
+      dataSource: actualLogs.length > 0 ? 'actual' : 'estimated'
+    };
+  }
+
+  // 2. Waste Detection Agent
+  function wasteDetectionAgent(appliances, energyResult) {
+    const findings = [];
+    for (const app of appliances || []) {
+      const kwhSave = Number(app.kwh_per_year_saving || 0);
+      const age = Number(app.age_years || 0);
+      const note = app.note || '';
+
+      if (kwhSave > 0) {
+        findings.push({
+          type: 'upgrade_label5',
+          appliance: app.appliance_th,
+          option: app.option,
+          alternative: app.label5_alternative,
+          severity: kwhSave >= 800 ? 'high' : kwhSave >= 200 ? 'medium' : 'low',
+          reason: note || `อุปกรณ์ไม่มีฉลากเบอร์ 5/ประสิทธิภาพต่ำ มีโอกาสลดการใช้ไฟได้ประมาณ ${kwhSave.toFixed(0)} kWh/ปี`,
+          est_kwh_saving_year: kwhSave,
+          est_baht_saving_year: Number(app.baht_per_year_saving || kwhSave * cfg().ELECTRICITY_PRICE_THB),
+          est_co2_saving_year: Number(app.co2_kg_per_year_saving || kwhSave * cfg().EMISSION_FACTOR_KWH)
+        });
+      } else if (age >= 10) {
+        findings.push({
+          type: 'old_equipment',
+          appliance: app.appliance_th,
+          option: app.option,
+          severity: 'medium',
+          reason: `อายุการใช้งานประมาณ ${age} ปี แนะนำให้ตรวจสอบและบำรุงรักษา`,
+          est_kwh_saving_year: 0,
+          est_baht_saving_year: 0,
+          est_co2_saving_year: 0
+        });
+      } else if (note.includes('24 ชม.') || note.includes('ทั้งวัน')) {
+        findings.push({
+          type: 'always_on',
+          appliance: app.appliance_th,
+          option: app.option,
+          severity: 'low',
+          reason: `พบพฤติกรรมเปิดใช้งานต่อเนื่อง (${note}) ควรตั้งเวลาปิดเมื่อไม่ใช้งาน`,
+          est_kwh_saving_year: Number(app.kwh_per_year_now || 0) * 0.15,
+          est_baht_saving_year: Number(app.kwh_per_year_now || 0) * 0.15 * cfg().ELECTRICITY_PRICE_THB,
+          est_co2_saving_year: Number(app.kwh_per_year_now || 0) * 0.15 * cfg().EMISSION_FACTOR_KWH
+        });
+      }
+    }
+
+    if (energyResult.peakRatio > 1.35) {
+      findings.push({
+        type: 'peak_spike',
+        appliance: 'ภาพรวมการใช้ไฟ',
+        severity: 'high',
+        reason: `ค่าใช้ไฟสูงสุดสูงกว่าค่าเฉลี่ย ${(energyResult.peakRatio * 100 - 100).toFixed(0)}% บ่งชี้โหลดพีคหรือความร้อนสะสม`,
+        est_kwh_saving_year: energyResult.estYearlyKwh * 0.08,
+        est_baht_saving_year: energyResult.estYearlyKwh * 0.08 * cfg().ELECTRICITY_PRICE_THB,
+        est_co2_saving_year: energyResult.estYearlyKwh * 0.08 * cfg().EMISSION_FACTOR_KWH
+      });
+    }
+
+    return {
+      agent: 'Waste Detection Agent',
+      summary: `พบจุดที่อาจสูญเสียพลังงาน ${findings.length} รายการ`,
+      findings
+    };
+  }
+
+  // 3. Carbon Agent
+  function carbonAgent(energyResult, wasteResult) {
+    const ef = cfg().EMISSION_FACTOR_KWH;
+    const yearlyCo2Kg = energyResult.estYearlyKwh * ef;
+    const potentialSavingCo2Kg = wasteResult.findings.reduce(
+      (s, f) => s + Number(f.est_co2_saving_year || 0), 0
+    );
+
+    return {
+      agent: 'Carbon Agent',
+      summary: `ปล่อย CO₂ ประมาณ ${yearlyCo2Kg.toFixed(1)} kgCO2eq/ปี (Factor: ${ef} kgCO2eq/kWh)`,
+      emissionFactor: ef,
+      yearlyCo2Kg,
+      monthlyCo2Kg: yearlyCo2Kg / 12,
+      potentialSavingCo2Kg,
+      afterCo2Kg: Math.max(0, yearlyCo2Kg - potentialSavingCo2Kg)
+    };
+  }
+
+  // 4. Optimization Agent
+  function optimizationAgent(wasteResult) {
+    const plans = wasteResult.findings
+      .filter(f => f.est_kwh_saving_year > 0)
+      .sort((a, b) => b.est_baht_saving_year - a.est_baht_saving_year)
+      .slice(0, 6)
+      .map(f => ({
+        agent_name: f.type === 'peak_spike' ? 'Energy Analyst Agent' : 'Optimization Agent',
+        title: f.alternative
+          ? `เปลี่ยน${f.appliance} เป็น ${f.alternative}`
+          : f.type === 'always_on'
+          ? `ปรับพฤติกรรมใช้งาน${f.appliance}`
+          : `ลดโหลดพีค${f.appliance}`,
+        reason: f.reason,
+        priority: f.severity,
+        est_kwh_saving_year: Number(f.est_kwh_saving_year.toFixed(1)),
+        est_baht_saving_year: Number(f.est_baht_saving_year.toFixed(0)),
+        est_co2_saving_year: Number(f.est_co2_saving_year.toFixed(1)),
+        status: 'proposed'
+      }));
+
+    return {
+      agent: 'Optimization Agent',
+      summary: `จัดลำดับแผนปฏิบัติการ ${plans.length} ข้อ (รอผู้ใช้อนุมัติก่อนดำเนินการจริง)`,
+      plans
+    };
+  }
+
+  // 5. Green Energy Agent (Solar Rooftop Evaluation)
+  function greenEnergyAgent(roofAreaSqm, monthlyKwh, region) {
+    const area = Math.max(0, Number(roofAreaSqm || 0));
+    const maxKwByRoof = area / cfg().SOLAR_SQM_PER_KW;
+    const regionSunMap = {
+      'ภาคอีสาน': 4.8,
+      'ภาคเหนือ': 4.6,
+      'ภาคกลาง': 4.5,
+      'กรุงเทพฯ': 4.4,
+      'ปริมณฑล': 4.4,
+      'ภาคตะวันออก': 4.5,
+      'ภาคใต้': 4.2
+    };
+    const sunHours = regionSunMap[region] || cfg().SOLAR_SUN_HOURS;
+    const recommendedKw = Math.min(maxKwByRoof, Math.max(1.5, (Number(monthlyKwh || 0) / 30) / sunHours));
+    const usableKw = Math.floor(recommendedKw * 2) / 2;
+    const estMonthlyGenKwh = usableKw * sunHours * 30 * 0.8; // 80% performance ratio
+    const estYearlyGenKwh = estMonthlyGenKwh * 12;
+    const estCostThb = usableKw * cfg().SOLAR_COST_PER_KW;
+    const estYearlySavingThb = estYearlyGenKwh * cfg().ELECTRICITY_PRICE_THB;
+    const paybackYears = estYearlySavingThb > 0 ? estCostThb / estYearlySavingThb : 0;
+    const estYearlyCo2Kg = estYearlyGenKwh * cfg().EMISSION_FACTOR_KWH;
+
+    return {
+      agent: 'Green Energy Agent',
+      summary: usableKw >= 1.5
+        ? `แนะนำติดตั้ง Solar Rooftop ขนาดประมาณ ${usableKw.toFixed(1)} kWp (คืนทุน ~${paybackYears.toFixed(1)} ปี)`
+        : 'พื้นที่หลังคายังไม่เพียงพอสำหรับโซลาร์เซลล์ขนาดมาตรฐาน แนะนำลดการใช้ไฟก่อน',
+      region: region || 'ค่าเฉลี่ยประเทศไทย',
+      sunHours,
+      usableKw,
+      estMonthlyGenKwh,
+      estYearlyGenKwh,
+      estCostThb,
+      estYearlySavingThb,
+      paybackYears,
+      estYearlyCo2Kg
+    };
+  }
+
+  // 6. Orchestrator Agent
+  function runOrchestrator(household, appliances, logs) {
+    const energy = energyAnalystAgent(household, appliances, logs);
+    const waste = wasteDetectionAgent(appliances, energy);
+    const carbon = carbonAgent(energy, waste);
+    const optimization = optimizationAgent(waste);
+    const roofArea = Number(household.roof_area_sqm || (household.home_type === 'บ้านเดี่ยว' ? 40 : household.home_type === 'ร้านค้าห้องแถว' ? 35 : household.home_type === 'ทาวน์เฮาส์' ? 25 : 10));
+    const solar = greenEnergyAgent(roofArea, energy.avgKwhMonth, household.region);
+
+    return {
+      timestamp: new Date().toISOString(),
+      agents: [energy, waste, carbon, optimization, solar],
+      energy,
+      waste,
+      carbon,
+      optimization,
+      solar
+    };
+  }
+
+  return {
+    energyAnalystAgent,
+    wasteDetectionAgent,
+    carbonAgent,
+    optimizationAgent,
+    greenEnergyAgent,
+    runOrchestrator
+  };
+})();
+
+  </script>
+  <script>
+// CLICKCAMP v2 Application Logic (Thai UI + Supabase Auth + 4-Step Assessment + Dashboard)
+(function () {
+  const cfg = window.CLICKCAMP_CONFIG;
+  const supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  const TIME_OPTIONS = window.ClickCampCalc.buildTimeOptions();
+
+  const ICONS = {
+    'เครื่องปรับอากาศ': '❄️',
+    'ตู้เย็น (2 ประตู)': '🧊',
+    'พัดลม': '🌀',
+    'หลอดไฟ': '💡',
+    'โทรทัศน์': '📺',
+    'เครื่องซักผ้า': '🧺',
+    'เครื่องทำน้ำอุ่น': '🚿',
+    'หม้อหุงข้าว': '🍚',
+    'ไมโครเวฟ': '📡',
+    'เตารีด': '👔',
+    'กาต้มน้ำไฟฟ้า': '🫖',
+    'กระติกน้ำร้อน': '☕',
+    'เครื่องทำน้ำร้อนน้ำเย็น': '💧',
+    'เตาไฟฟ้าแบบเหนี่ยวนำ': '🍳',
+    'กระทะไฟฟ้า': '🥘',
+    'เครื่องปั๊มน้ำ': '🔧',
+    'เครื่องฟอกอากาศ': '🍃'
+  };
+
+  const state = {
+    authMode: 'login',
+    user: null,
+    hasCompletedAssessment: false,
+    carbonFactors: [],
+    refHouseholds: [],
+    emissionFactor: cfg.EMISSION_FACTOR_KWH,
+    pricePerKwh: cfg.ELECTRICITY_PRICE_THB,
+    categories: [], // [{ name, options: [] }]
+    selectedCategories: new Set(),
+    configuredItems: [], // [{ uid, appliance_th, option, watt_each, quantity, weekday_hours, holiday_hours }]
+    household: {
+      home_type: 'บ้านเดี่ยว',
+      residents: 3,
+      region: 'กรุงเทพฯ',
+      weekdays_per_week: 5,
+      holidays_per_week: 2
+    },
+    lastResult: null,
+    simItems: [],
+    simPreset: null,
+    solar: {
+      roofArea: 40,
+      daytimePct: 80
+    },
+    charts: {}
+  };
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function fmt(n, d = 0) {
+    return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  function showView(name) {
+    ['landing', 'auth', 'wizard', 'dashboard'].forEach(v => {
+      const view = document.getElementById(`view-${v}`);
+      // Keep the landing page visible behind the centered login/register popup.
+      const shouldHide = v === 'landing' ? !['landing', 'auth'].includes(name) : v !== name;
+      view.classList.toggle('hidden', shouldHide);
+    });
+    const isLoggedIn = Boolean(state.user);
+    const navLinks = document.getElementById('landing-nav-links');
+    if (navLinks) navLinks.classList.toggle('hidden', name !== 'landing');
+    document.getElementById('btn-go-login').classList.toggle('hidden', isLoggedIn || name === 'auth');
+    document.getElementById('user-pill').classList.toggle('hidden', !isLoggedIn);
+    document.getElementById('btn-logout').classList.toggle('hidden', !isLoggedIn);
+    document.getElementById('btn-edit-assessment').classList.toggle('hidden', !isLoggedIn || name !== 'dashboard');
+    const viewHouseholdBtn = document.getElementById('btn-view-household');
+    if (viewHouseholdBtn) {
+      viewHouseholdBtn.classList.toggle('hidden', !isLoggedIn || !state.hasCompletedAssessment || name !== 'landing');
+    }
+    document.body.classList.remove('menu-open');
+    window.scrollTo({ top: 0 });
+  }
+
+  function goToStep(stepNum) {
+    document.querySelectorAll('.wizard-step').forEach((el, idx) => {
+      el.classList.toggle('hidden', idx + 1 !== stepNum);
+    });
+    document.querySelectorAll('.step-item').forEach(el => {
+      const s = Number(el.dataset.step);
+      el.classList.toggle('active', s === stepNum);
+      el.classList.toggle('done', s < stepNum);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function destroyChart(id) {
+    if (state.charts[id]) {
+      state.charts[id].destroy();
+      delete state.charts[id];
+    }
+  }
+
+  async function init() {
+    if (window.Chart) {
+      window.Chart.defaults.font.family = "'Inter Tight', 'Noto Sans Thai', system-ui, sans-serif";
+      window.Chart.defaults.color = '#5b4a3f';
+      window.Chart.defaults.animation.duration = 280;
+    }
+    bindEvents();
+    await loadReferenceData();
+
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      await onSignedIn(session.user);
+    } else {
+      showView('landing');
+    }
+
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user && (!state.user || state.user.id !== session.user.id)) {
+        await onSignedIn(session.user);
+      } else if (!session) {
+        state.user = null;
+        state.hasCompletedAssessment = false;
+        state.lastResult = null;
+        state.configuredItems = [];
+        showView('landing');
+      }
+    });
+  }
+
+  function bindEvents() {
+    // Close the login/register popup using a capture listener for reliable tap handling.
+    document.addEventListener('click', (event) => {
+      const closeButton = event.target.closest('#btn-close-auth');
+      if (!closeButton) return;
+      event.preventDefault();
+      event.stopPropagation();
+      showView('landing');
+    }, true);
+
+    // Also allow closing the login/register popup with the Escape key.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !document.getElementById('view-auth').classList.contains('hidden')) {
+        showView('landing');
+      }
+    });
+
+    // Brand logo always returns to the home (landing) page from every view.
+    document.getElementById('brand-home').addEventListener('click', (event) => {
+      event.preventDefault();
+      showView('landing');
+    });
+
+    // Landing page buttons
+    document.getElementById('btn-go-login').addEventListener('click', () => showView('auth'));
+    document.getElementById('btn-view-household').addEventListener('click', () => {
+      if (!state.user || !state.hasCompletedAssessment || !state.lastResult) return;
+      renderDashboard();
+      showView('dashboard');
+    });
+    document.getElementById('btn-start-quiz').addEventListener('click', () => {
+      if (state.user) {
+        showView('wizard');
+        goToStep(1);
+      } else {
+        showView('auth');
+      }
+    });
+
+    // Auth tabs
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.authMode = tab.dataset.auth;
+        document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t === tab));
+        document.getElementById('group-fullname').classList.toggle('hidden', state.authMode !== 'register');
+        document.getElementById('auth-submit-btn').textContent = state.authMode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      });
+    });
+
+    document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      toast('ออกจากระบบเรียบร้อย');
+    });
+    document.getElementById('btn-edit-assessment').addEventListener('click', () => {
+      showView('wizard');
+      goToStep(1);
+    });
+
+    // Step 4 day counter
+    const updateDays = () => {
+      const wd = Number(document.getElementById('hh-weekdays').value || 0);
+      const hd = Number(document.getElementById('hh-holidays').value || 0);
+      state.household.weekdays_per_week = wd;
+      state.household.holidays_per_week = hd;
+      document.getElementById('total-days-week').textContent = wd + hd;
+      document.querySelectorAll('.wd-days-label').forEach(el => { el.textContent = wd; });
+      document.querySelectorAll('.hd-days-label').forEach(el => { el.textContent = hd; });
+    };
+    document.getElementById('hh-weekdays').addEventListener('input', updateDays);
+    document.getElementById('hh-holidays').addEventListener('input', updateDays);
+
+    // Wizard navigation
+    document.getElementById('to-step-2').addEventListener('click', () => {
+      state.household = {
+        ...state.household,
+        home_type: document.getElementById('hh-type').value,
+        residents: Math.max(1, Number(document.getElementById('hh-residents').value || 1)),
+        region: document.getElementById('hh-region').value
+      };
+      renderStep2();
+      goToStep(2);
+    });
+
+    document.getElementById('back-to-1').addEventListener('click', () => goToStep(1));
+    document.getElementById('to-step-3').addEventListener('click', () => {
+      if (state.selectedCategories.size === 0) {
+        return toast('กรุณาเลือกเครื่องใช้ไฟฟ้าอย่างน้อย 1 รายการ');
+      }
+      syncConfiguredItemsFromSelection();
+      renderStep3();
+      goToStep(3);
+    });
+
+    document.getElementById('back-to-2').addEventListener('click', () => goToStep(2));
+    document.getElementById('to-step-4').addEventListener('click', () => {
+      renderStep4();
+      goToStep(4);
+    });
+
+    document.getElementById('back-to-3').addEventListener('click', () => goToStep(3));
+    document.getElementById('btn-calculate-save').addEventListener('click', handleCalculateAndSave);
+
+    // What-If Simulator preset buttons & apply
+    document.querySelectorAll('[data-sim-preset]').forEach(btn => {
+      btn.addEventListener('click', () => applySimPreset(btn.dataset.simPreset));
+    });
+    const applyBtn = document.getElementById('btn-sim-apply');
+    if (applyBtn) {
+      applyBtn.addEventListener('click', applySimToHousehold);
+    }
+
+    // Solar Rooftop ROI sliders
+    const solarAreaSlider = document.getElementById('solar-area-slider');
+    const solarDaySlider = document.getElementById('solar-daytime-slider');
+    if (solarAreaSlider) {
+      solarAreaSlider.addEventListener('input', (e) => {
+        state.solar.roofArea = Number(e.target.value);
+        updateSolarUI();
+      });
+    }
+    if (solarDaySlider) {
+      solarDaySlider.addEventListener('input', (e) => {
+        state.solar.daytimePct = Number(e.target.value);
+        updateSolarUI();
+      });
+    }
+  }
+
+  async function loadReferenceData() {
+    const [cfRes, hhRes] = await Promise.all([
+      supabase.from('carbon_factors').select('*'),
+      supabase.from('households').select('*')
+    ]);
+    state.carbonFactors = cfRes.data || [];
+    state.refHouseholds = hhRes.data || [];
+
+    // Extract emission factor & electricity price from DB
+    const gridRow = state.carbonFactors.find(r => r.type === 'grid' && Number(r.factor_value) > 0);
+    const priceRow = state.carbonFactors.find(r => r.type === 'price' && Number(r.factor_value) > 0);
+    if (gridRow) state.emissionFactor = Number(gridRow.factor_value);
+    if (priceRow) state.pricePerKwh = Number(priceRow.factor_value);
+
+    // Group electricity appliances by item_th
+    const map = new Map();
+    state.carbonFactors
+      .filter(r => r.type === 'electricity' && Number(r.watt) > 0)
+      .forEach(r => {
+        if (!map.has(r.item_th)) map.set(r.item_th, []);
+        map.get(r.item_th).push(r);
+      });
+    state.categories = Array.from(map.entries()).map(([name, options]) => ({ name, options }));
+  }
+
+  async function handleAuthSubmit(e) {
+    e.preventDefault();
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const fullName = document.getElementById('auth-name').value.trim();
+
+    if (state.authMode === 'register') {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName } }
+      });
+      if (error) return toast('สมัครสมาชิกไม่สำเร็จ: ' + error.message);
+      if (data.session?.user) {
+        toast('สมัครสมาชิกและเข้าสู่ระบบสำเร็จ!');
+        await onSignedIn(data.session.user);
+      } else {
+        toast('สมัครสมาชิกสำเร็จ! กรุณาตรวจสอบอีเมลเพื่อยืนยันตัวตน');
+      }
+    } else {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return toast('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
+      toast('เข้าสู่ระบบสำเร็จ');
+      await onSignedIn(data.user);
+    }
+  }
+
+  async function onSignedIn(user) {
+    state.user = user;
+    state.hasCompletedAssessment = false;
+    state.lastResult = null;
+    state.configuredItems = [];
+    document.getElementById('user-pill').textContent = `👤 ${user.user_metadata?.full_name || user.email}`;
+
+    // Try loading existing household assessment from Supabase
+    try {
+      const { data: hhList, error } = await supabase
+        .from('user_households')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (!error && hhList && hhList.length > 0) {
+        const hh = hhList[0];
+        state.household = {
+          home_type: hh.home_type,
+          residents: hh.residents,
+          region: hh.region,
+          weekdays_per_week: Number(hh.weekdays_per_week),
+          holidays_per_week: Number(hh.holidays_per_week)
+        };
+        const { data: apps } = await supabase
+          .from('user_appliances')
+          .select('*')
+          .eq('household_id', hh.id);
+
+        if (apps && apps.length > 0) {
+          state.configuredItems = apps.map(a => ({
+            uid: a.id,
+            appliance_th: a.appliance_th,
+            option: a.option,
+            watt_each: Number(a.watt_each),
+            quantity: Number(a.quantity),
+            weekday_hours: Number(a.weekday_hours),
+            holiday_hours: Number(a.holiday_hours)
+          }));
+          state.selectedCategories = new Set(apps.map(a => a.appliance_th));
+          state.lastResult = window.ClickCampCalc.calculateHousehold(
+            state.household, state.configuredItems, state.emissionFactor, state.pricePerKwh, state.refHouseholds
+          );
+          state.hasCompletedAssessment = true;
+          renderDashboard();
+          showView('dashboard');
+          return;
+        }
+      }
+    } catch (_e) {
+      // Schema v2 may not be applied yet; proceed to wizard
+    }
+
+    showView('wizard');
+    goToStep(1);
+  }
+
+  function renderStep2() {
+    const grid = document.getElementById('appliance-catalog-grid');
+    grid.innerHTML = state.categories.map(cat => {
+      const sel = state.selectedCategories.has(cat.name) ? 'selected' : '';
+      return `
+        <button type="button" class="chip-card ${sel}" data-cat="${cat.name}">
+          <span class="chip-icon">${ICONS[cat.name] || '🔌'}</span>
+          <div class="chip-name">${cat.name}</div>
+          <div class="chip-count">${cat.options.length} ตัวเลือกในฐานข้อมูล</div>
+        </button>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('.chip-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.cat;
+        if (state.selectedCategories.has(name)) {
+          state.selectedCategories.delete(name);
+          btn.classList.remove('selected');
+        } else {
+          state.selectedCategories.add(name);
+          btn.classList.add('selected');
+        }
+      });
+    });
+  }
+
+  function syncConfiguredItemsFromSelection() {
+    // Keep existing items for selected categories, add default for newly selected
+    state.configuredItems = state.configuredItems.filter(it => state.selectedCategories.has(it.appliance_th));
+    for (const name of state.selectedCategories) {
+      if (!state.configuredItems.some(it => it.appliance_th === name)) {
+        const cat = state.categories.find(c => c.name === name);
+        const first = cat?.options[0];
+        if (first) {
+          state.configuredItems.push({
+            uid: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            appliance_th: name,
+            option: first.option || 'ค่าเริ่มต้น',
+            watt_each: Number(first.watt),
+            quantity: 1,
+            weekday_hours: Number(first.hours_per_day || 4),
+            holiday_hours: Number(first.hours_per_day || 6)
+          });
+        }
+      }
+    }
+  }
+
+  function renderStep3() {
+    const box = document.getElementById('appliance-specs-list');
+    box.innerHTML = state.configuredItems.map((item, idx) => {
+      const cat = state.categories.find(c => c.name === item.appliance_th);
+      const opts = cat?.options || [];
+      return `
+        <div class="config-card">
+          <div class="config-card-head">
+            <h4>${ICONS[item.appliance_th] || '🔌'} ${item.appliance_th}</h4>
+            <span class="badge badge-est">กำลังไฟ: <strong id="watt-badge-${idx}" style="margin-left:4px;">${fmt(item.watt_each, 0)} W</strong></span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>รุ่น / สเปก (จากฐานข้อมูลจริง)</label>
+              <select class="select spec-select" data-idx="${idx}">
+                ${opts.map(o => `<option value="${o.option}" data-watt="${o.watt}" ${o.option === item.option ? 'selected' : ''}>${o.option} (${Number(o.watt).toFixed(0)} W)</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>จำนวนเครื่อง</label>
+              <input type="number" class="input qty-input" data-idx="${idx}" min="1" max="50" value="${item.quantity}" />
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    box.querySelectorAll('.spec-select').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        const idx = Number(e.target.dataset.idx);
+        const optEl = e.target.selectedOptions[0];
+        state.configuredItems[idx].option = e.target.value;
+        state.configuredItems[idx].watt_each = Number(optEl.dataset.watt || 0);
+        document.getElementById(`watt-badge-${idx}`).textContent = `${fmt(state.configuredItems[idx].watt_each, 0)} W`;
+      });
+    });
+
+    box.querySelectorAll('.qty-input').forEach(inp => {
+      inp.addEventListener('input', (e) => {
+        const idx = Number(e.target.dataset.idx);
+        state.configuredItems[idx].quantity = Math.max(1, Number(e.target.value || 1));
+      });
+    });
+  }
+
+  function renderTimeSelect(selectedVal, cls, idx) {
+    return `
+      <select class="select ${cls}" data-idx="${idx}">
+        ${TIME_OPTIONS.map(t => `<option value="${t.value}" ${Number(selectedVal) === t.value ? 'selected' : ''}>${t.label}</option>`).join('')}
+      </select>
+    `;
+  }
+
+  function renderStep4() {
+    document.getElementById('hh-weekdays').value = state.household.weekdays_per_week;
+    document.getElementById('hh-holidays').value = state.household.holidays_per_week;
+    document.getElementById('total-days-week').textContent =
+      Number(state.household.weekdays_per_week) + Number(state.household.holidays_per_week);
+
+    const box = document.getElementById('appliance-time-list');
+    box.innerHTML = `
+      <div class="time-split">
+        <div class="time-box">
+          <h4 style="color:var(--primary-dark); margin-bottom:10px;">📅 A. รายละเอียดวันธรรมดา (<span class="wd-days-label">${state.household.weekdays_per_week}</span> วัน/สัปดาห์)</h4>
+          ${state.configuredItems.map((item, idx) => `
+            <div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+              <div style="font-size:13px; font-weight:700; margin-bottom:4px;">${ICONS[item.appliance_th] || '🔌'} ${item.appliance_th} × ${item.quantity} <span style="font-weight:400; color:var(--text-muted);">(${fmt(item.watt_each, 0)} W)</span></div>
+              ${renderTimeSelect(item.weekday_hours, 'wd-select', idx)}
+            </div>
+          `).join('')}
+        </div>
+        <div class="time-box">
+          <h4 style="color:var(--primary-dark); margin-bottom:10px;">🌴 B. รายละเอียดวันหยุด (<span class="hd-days-label">${state.household.holidays_per_week}</span> วัน/สัปดาห์)</h4>
+          ${state.configuredItems.map((item, idx) => `
+            <div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+              <div style="font-size:13px; font-weight:700; margin-bottom:4px;">${ICONS[item.appliance_th] || '🔌'} ${item.appliance_th} × ${item.quantity} <span style="font-weight:400; color:var(--text-muted);">(${fmt(item.watt_each, 0)} W)</span></div>
+              ${renderTimeSelect(item.holiday_hours, 'hd-select', idx)}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    box.querySelectorAll('.wd-select').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        state.configuredItems[Number(e.target.dataset.idx)].weekday_hours = Number(e.target.value);
+      });
+    });
+    box.querySelectorAll('.hd-select').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        state.configuredItems[Number(e.target.dataset.idx)].holiday_hours = Number(e.target.value);
+      });
+    });
+  }
+
+  async function handleCalculateAndSave() {
+    state.lastResult = window.ClickCampCalc.calculateHousehold(
+      state.household, state.configuredItems, state.emissionFactor, state.pricePerKwh, state.refHouseholds
+    );
+    state.hasCompletedAssessment = true;
+
+    // Save to Supabase private tables (if v2_schema_rls.sql is applied)
+    try {
+      const { data: hh, error: hhErr } = await supabase
+        .from('user_households')
+        .insert({
+          user_id: state.user.id,
+          ...state.household
+        })
+        .select()
+        .single();
+
+      if (hhErr) throw hhErr;
+
+      const appRows = state.configuredItems.map(it => ({
+        user_id: state.user.id,
+        household_id: hh.id,
+        appliance_th: it.appliance_th,
+        option: it.option,
+        quantity: it.quantity,
+        watt_each: it.watt_each,
+        weekday_hours: it.weekday_hours,
+        holiday_hours: it.holiday_hours
+      }));
+      await supabase.from('user_appliances').insert(appRows);
+
+      await supabase.from('assessment_results').insert({
+        user_id: state.user.id,
+        household_id: hh.id,
+        monthly_kwh: state.lastResult.monthlyKwh,
+        yearly_kwh: state.lastResult.yearlyKwh,
+        monthly_cost_thb: state.lastResult.monthlyCostThb,
+        monthly_co2_kg: state.lastResult.monthlyCo2Kg,
+        yearly_co2_kg: state.lastResult.yearlyCo2Kg,
+        weekday_monthly_kwh: state.lastResult.weekdayMonthlyKwh,
+        holiday_monthly_kwh: state.lastResult.holidayMonthlyKwh,
+        status_level: state.lastResult.statusLevel,
+        ref_avg_kwh: state.lastResult.refAvgKwh,
+        emission_factor: state.emissionFactor,
+        price_per_kwh: state.pricePerKwh
+      });
+
+      toast('✓ คำนวณและบันทึกข้อมูลลง Supabase เรียบร้อย');
+    } catch (err) {
+      console.warn('Supabase v2 table save skipped:', err.message);
+      toast('คำนวณสำเร็จ (หากต้องการบันทึกถาวร กรุณารัน supabase/v2_schema_rls.sql ใน Supabase)');
+    }
+
+    renderDashboard();
+    showView('dashboard');
+  }
+
+  function renderDashboard() {
+    const r = state.lastResult;
+    if (!r) return;
+
+    const banner = document.getElementById('status-banner');
+    banner.className = `status-banner ${r.statusLevel}`;
+    document.getElementById('status-emoji').textContent = r.statusEmoji;
+    document.getElementById('status-title').textContent = r.statusTitle;
+    document.getElementById('status-message').textContent = r.statusMessage;
+
+    document.getElementById('dash-kwh').textContent = fmt(r.monthlyKwh, 1);
+    document.getElementById('dash-kwh-year').textContent = `ทั้งปีประมาณ ${fmt(r.yearlyKwh, 0)} kWh`;
+    document.getElementById('dash-cost').textContent = fmt(r.monthlyCostThb, 0);
+    document.getElementById('dash-co2').textContent = fmt(r.monthlyCo2Kg, 1);
+    document.getElementById('dash-co2-year').textContent = `ทั้งปีประมาณ ${fmt(r.yearlyCo2Kg, 0)} kgCO₂e`;
+    document.getElementById('dash-wd').textContent = fmt(r.weekdayMonthlyKwh, 1);
+    document.getElementById('dash-hd').textContent = fmt(r.holidayMonthlyKwh, 1);
+
+    // Chart 1: Appliance kWh
+    destroyChart('appliances');
+    state.charts.appliances = new Chart(document.getElementById('chart-appliances'), {
+      type: 'bar',
+      data: {
+        labels: r.breakdown.map(b => b.appliance_th),
+        datasets: [{
+          label: 'kWh/เดือน',
+          data: r.breakdown.map(b => Number(b.monthlyKwh.toFixed(1))),
+          backgroundColor: '#d4612f',
+          borderRadius: 8
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    // Chart 2: Weekday vs Holiday
+    destroyChart('wdhd');
+    state.charts.wdhd = new Chart(document.getElementById('chart-weekday-holiday'), {
+      type: 'doughnut',
+      data: {
+        labels: ['วันธรรมดา (kWh/เดือน)', 'วันหยุด (kWh/เดือน)'],
+        datasets: [{
+          data: [Number(r.weekdayMonthlyKwh.toFixed(1)), Number(r.holidayMonthlyKwh.toFixed(1))],
+          backgroundColor: ['#3b2116', '#e2875c'],
+          borderWidth: 0
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // Chart 3: Carbon by Appliance
+    destroyChart('carbon');
+    state.charts.carbon = new Chart(document.getElementById('chart-carbon'), {
+      type: 'bar',
+      data: {
+        labels: r.breakdown.map(b => b.appliance_th),
+        datasets: [{
+          label: 'kgCO₂e/เดือน',
+          data: r.breakdown.map(b => Number(b.monthlyCo2Kg.toFixed(1))),
+          backgroundColor: '#6b9666',
+          borderRadius: 8
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    // Breakdown Table
+    document.getElementById('dash-table').innerHTML = `
+      <table>
+        <thead>
+          <tr><th>เครื่องใช้ไฟฟ้า</th><th>สเปก</th><th>จำนวน</th><th>วันธรรมดา</th><th>วันหยุด</th><th>kWh/เดือน</th><th>ค่าไฟ/เดือน (฿)</th><th>CO₂/เดือน (kg)</th></tr>
+        </thead>
+        <tbody>
+          ${r.breakdown.map(b => `
+            <tr>
+              <td><strong>${b.appliance_th}</strong></td>
+              <td>${b.option} (${fmt(b.watt_each, 0)} W)</td>
+              <td>${b.quantity}</td>
+              <td>${b.weekday_hours} ชม.</td>
+              <td>${b.holiday_hours} ชม.</td>
+              <td>${fmt(b.monthlyKwh, 1)}</td>
+              <td>${fmt(b.monthlyCostThb, 0)}</td>
+              <td>${fmt(b.monthlyCo2Kg, 1)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+
+    // Recommendations
+    const recs = window.ClickCampCalc.generateRecommendations(r, state.carbonFactors);
+    const totalSaveMoBaht = Math.min(r.monthlyCostThb, recs.reduce((s, rc) => s + Number(rc.saveMoBaht || 0), 0));
+    const totalSaveMoCo2 = Math.min(r.monthlyCo2Kg, recs.reduce((s, rc) => s + Number(rc.saveMoCo2 || 0), 0));
+    const afterCost = Math.max(0, r.monthlyCostThb - totalSaveMoBaht);
+    const afterCo2 = Math.max(0, r.monthlyCo2Kg - totalSaveMoCo2);
+    const savePctCost = r.monthlyCostThb > 0 ? (totalSaveMoBaht / r.monthlyCostThb) * 100 : 0;
+    const savePctCo2 = r.monthlyCo2Kg > 0 ? (totalSaveMoCo2 / r.monthlyCo2Kg) * 100 : 0;
+
+    // Impact Summary Box
+    const impactBox = document.getElementById('impact-summary-box');
+    if (impactBox) {
+      impactBox.innerHTML = recs.length ? `
+        <div class="grid-2" style="margin-bottom:0;">
+          <div style="background:var(--good-bg); border:1.5px solid var(--good-border); border-radius:14px; padding:14px 18px;">
+            <div style="font-size:12px; font-weight:700; color:var(--good-text);">📉 คาดว่าจะลดค่าไฟได้ (หลังทำตามคำแนะนำทั้งหมด)</div>
+            <div style="font-size:24px; font-weight:800; color:var(--good-text); margin:4px 0;">-${fmt(totalSaveMoBaht, 0)} บาท/เดือน <span style="font-size:14px;">(-${fmt(savePctCost, 0)}%)</span></div>
+            <div style="font-size:12px; color:var(--good-text);">จาก ${fmt(r.monthlyCostThb, 0)} → เหลือประมาณ <strong>${fmt(afterCost, 0)} บาท/เดือน</strong></div>
+          </div>
+          <div style="background:var(--primary-soft); border:1.5px solid var(--primary-border); border-radius:14px; padding:14px 18px;">
+            <div style="font-size:12px; font-weight:700; color:var(--primary-dark);">🌱 คาดว่าจะลดการปล่อย CO₂ ได้</div>
+            <div style="font-size:24px; font-weight:800; color:var(--primary-dark); margin:4px 0;">-${fmt(totalSaveMoCo2, 1)} kgCO₂e/เดือน <span style="font-size:14px;">(-${fmt(savePctCo2, 0)}%)</span></div>
+            <div style="font-size:12px; color:var(--primary-dark);">จาก ${fmt(r.monthlyCo2Kg, 1)} → เหลือประมาณ <strong>${fmt(afterCo2, 1)} kgCO₂e/เดือน</strong></div>
+          </div>
+        </div>
+      ` : '';
+    }
+
+    // Before vs After Cost Chart
+    destroyChart('baCost');
+    const costCanvas = document.getElementById('chart-before-after-cost');
+    if (costCanvas) {
+      state.charts.baCost = new Chart(costCanvas, {
+        type: 'bar',
+        data: {
+          labels: ['ก่อนปรับปรุง (ปัจจุบัน)', 'หลังปรับปรุง (Est.)'],
+          datasets: [{
+            label: 'ค่าไฟ (บาท/เดือน)',
+            data: [Number(r.monthlyCostThb.toFixed(0)), Number(afterCost.toFixed(0))],
+            backgroundColor: ['#b84a32', '#527c4d'],
+            borderRadius: 10,
+            barThickness: 58
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    // Before vs After CO2 Chart
+    destroyChart('baCo2');
+    const co2Canvas = document.getElementById('chart-before-after-co2');
+    if (co2Canvas) {
+      state.charts.baCo2 = new Chart(co2Canvas, {
+        type: 'bar',
+        data: {
+          labels: ['ก่อนปรับปรุง (ปัจจุบัน)', 'หลังปรับปรุง (Est.)'],
+          datasets: [{
+            label: 'CO₂ (kgCO₂e/เดือน)',
+            data: [Number(r.monthlyCo2Kg.toFixed(1)), Number(afterCo2.toFixed(1))],
+            backgroundColor: ['#c97b42', '#3b2116'],
+            borderRadius: 10,
+            barThickness: 58
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    document.getElementById('dash-recommendations').innerHTML = recs.length
+      ? recs.map(rc => `
+        <div class="rec-item">
+          <h4>${rc.title}</h4>
+          <p><strong>เหตุผล:</strong> ${rc.reason}</p>
+          <p><strong>แนวทางแก้ไข:</strong> ${rc.action}</p>
+          <div class="rec-metrics">
+            <span>⚡ ลดไฟได้ ~${fmt(rc.saveMoKwh, 1)} kWh/เดือน</span>
+            <span>💰 ประหยัด ~${fmt(rc.saveMoBaht, 0)} บาท/เดือน</span>
+            <span>🌿 ลด CO₂ ~${fmt(rc.saveMoCo2, 1)} kgCO₂e/เดือน</span>
+          </div>
+        </div>
+      `).join('')
+      : '<p style="color:var(--text-muted); font-size:13px;">ยังไม่มีคำแนะนำเพิ่มเติมสำหรับข้อมูลชุดนี้</p>';
+
+    initSimulator();
+    initSolarSection();
+  }
+
+  // ===== Solar Rooftop ROI & Break-Even Calculator (agents.js) =====
+  function getDefaultRoofArea(homeType) {
+    if (homeType === 'บ้านเดี่ยว') return 40;
+    if (homeType === 'ร้านค้าห้องแถว') return 35;
+    if (homeType === 'ทาวน์เฮาส์') return 25;
+    return 10; // คอนโด / หอพัก
+  }
+
+  function initSolarSection() {
+    if (!document.getElementById('solar-roi-section') || !window.ClickCampAgents) return;
+    state.solar.roofArea = getDefaultRoofArea(state.household.home_type);
+    const areaSlider = document.getElementById('solar-area-slider');
+    const daySlider = document.getElementById('solar-daytime-slider');
+    if (areaSlider) areaSlider.value = state.solar.roofArea;
+    if (daySlider) daySlider.value = state.solar.daytimePct;
+    updateSolarUI();
+  }
+
+  function updateSolarUI() {
+    const r = state.lastResult;
+    if (!r || !window.ClickCampAgents) return;
+
+    const area = Number(state.solar.roofArea || 0);
+    const daytimePct = Number(state.solar.daytimePct || 80);
+    const daytimeFactor = daytimePct / 100;
+
+    const solar = window.ClickCampAgents.greenEnergyAgent(area, r.monthlyKwh, state.household.region);
+    const maxKwByRoof = area / cfg.SOLAR_SQM_PER_KW;
+
+    document.getElementById('solar-area-val').textContent = `${fmt(area, 0)} ตร.ม.`;
+    document.getElementById('solar-area-hint').textContent =
+      `รองรับแผงโซลาร์ได้สูงสุด ~${fmt(maxKwByRoof, 1)} kWp (ใช้ ~${cfg.SOLAR_SQM_PER_KW} ตร.ม./kWp)`;
+    document.getElementById('solar-daytime-val').textContent = `${fmt(daytimePct, 0)}%`;
+    document.getElementById('solar-sun-badge').textContent =
+      `${state.household.region || 'ค่าเฉลี่ยไทย'} · แดดเฉลี่ย ${fmt(solar.sunHours, 1)} ชม./วัน`;
+
+    const noticeEl = document.getElementById('solar-notice');
+    const bodyEl = document.getElementById('solar-result-body');
+
+    if (solar.usableKw < 1.5) {
+      noticeEl.classList.remove('hidden');
+      bodyEl.classList.add('hidden');
+      const isSmallHome = state.household.home_type === 'คอนโด' || state.household.home_type === 'หอพัก';
+      noticeEl.innerHTML = isSmallHome
+        ? `ℹ️ ประเภทบ้าน <strong>${escapeHtml(state.household.home_type)}</strong> มักไม่มีพื้นที่หลังคาส่วนตัวสำหรับติดตั้งโซลาร์เซลล์ขนาดมาตรฐาน (≥ 1.5 kWp / ~10 ตร.ม.) แนะนำลองใช้ <strong>What-If Simulator</strong> ด้านบนเพื่อลดค่าไฟแทน หรือเลื่อนพื้นที่หลังคาด้านบนเพื่อทดลองคำนวณสำหรับบ้านพักอาศัย`
+        : `ℹ️ พื้นที่หลังคาว่าง (${fmt(area, 0)} ตร.ม.) ยังไม่เพียงพอสำหรับโซลาร์เซลล์ขนาดมาตรฐาน (ต้องมีอย่างน้อย ~10 ตร.ม. สำหรับระบบ 1.5 kWp) ลองเลื่อนเพิ่มพื้นที่หลังคาเพื่อดูจุดคืนทุน`;
+      return;
+    }
+
+    noticeEl.classList.add('hidden');
+    bodyEl.classList.remove('hidden');
+
+    // Scale annual bill savings & CO2 offset by daytime self-consumption ratio
+    const effectiveYearlyGen = solar.estYearlyGenKwh * daytimeFactor;
+    const effectiveYearlySaving = effectiveYearlyGen * state.pricePerKwh;
+    const effectivePayback = effectiveYearlySaving > 0 ? solar.estCostThb / effectiveYearlySaving : 0;
+    const effectiveYearlyCo2 = effectiveYearlyGen * state.emissionFactor;
+    const net25Years = (effectiveYearlySaving * 25) - solar.estCostThb;
+
+    document.getElementById('solar-kw').textContent = fmt(solar.usableKw, 1);
+    document.getElementById('solar-gen').textContent = `ผลิตไฟ ~${fmt(solar.estMonthlyGenKwh, 0)} kWh/เดือน`;
+    document.getElementById('solar-cost').textContent = fmt(solar.estCostThb, 0);
+    document.getElementById('solar-payback').textContent = fmt(effectivePayback, 1);
+    document.getElementById('solar-save-yr').textContent = `ประหยัด ~${fmt(effectiveYearlySaving, 0)} บาท/ปี`;
+    document.getElementById('solar-net25').textContent = (net25Years >= 0 ? '+' : '') + fmt(net25Years, 0);
+    document.getElementById('solar-net25').parentElement.className =
+      net25Years >= 0 ? 'solar-kpi-val sim-val-good' : 'solar-kpi-val sim-val-warn';
+    const eqTrees = effectiveYearlyCo2 / 10;
+    document.getElementById('solar-co2').textContent = `ลด CO₂ ~${fmt(effectiveYearlyCo2, 0)} kg/ปี (~ปลูกต้นไม้ ${fmt(eqTrees, 0)} ต้น)`;
+
+    // Build 0..25 year cumulative cashflow series
+    const labels = [];
+    const cashflow = [];
+    for (let yr = 0; yr <= 25; yr++) {
+      labels.push(yr === 0 ? 'เริ่มติด' : `ปี ${yr}`);
+      cashflow.push(Math.round(-solar.estCostThb + (yr * effectiveYearlySaving)));
+    }
+
+    const canvas = document.getElementById('chart-solar-breakeven');
+    if (!canvas) return;
+
+    if (state.charts.solarBreakEven) {
+      state.charts.solarBreakEven.data.labels = labels;
+      state.charts.solarBreakEven.data.datasets[0].data = cashflow;
+      state.charts.solarBreakEven.update('none');
+      return;
+    }
+
+    state.charts.solarBreakEven = new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'กระแสเงินสดสะสม (บาท)',
+          data: cashflow,
+          borderWidth: 2.5,
+          pointRadius: 2.5,
+          pointHoverRadius: 5,
+          tension: 0.15,
+          fill: {
+            target: 'origin',
+            above: 'rgba(82, 124, 77, 0.16)',
+            below: 'rgba(184, 74, 50, 0.14)'
+          },
+          segment: {
+            borderColor: ctx => (ctx.p1.parsed.y >= 0 ? '#527c4d' : '#b84a32')
+          },
+          pointBackgroundColor: ctx => (ctx.parsed?.y >= 0 ? '#527c4d' : '#b84a32'),
+          pointBorderColor: '#fff',
+          pointBorderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const v = Number(ctx.parsed.y || 0);
+                return v >= 0
+                  ? ` กำไรสะสม: +${fmt(v, 0)} บาท`
+                  : ` คงค้างคืนทุน: ${fmt(v, 0)} บาท`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            grid: {
+              color: (ctx) => (ctx.tick?.value === 0 ? '#2a1a12' : 'rgba(42, 26, 18, 0.08)'),
+              lineWidth: (ctx) => (ctx.tick?.value === 0 ? 1.5 : 1)
+            },
+            ticks: {
+              callback: (v) => {
+                const num = Number(v);
+                if (Math.abs(num) >= 1000) return `${fmt(num / 1000, 0)}k ฿`;
+                return `${fmt(num, 0)} ฿`;
+              }
+            }
+          },
+          x: {
+            ticks: { maxTicksLimit: 10 }
+          }
+        }
+      }
+    });
+  }
+
+  // ===== What-If Energy & Carbon Simulator =====
+  function initSimulator() {
+    const r = state.lastResult;
+    const controlsEl = document.getElementById('sim-controls-list');
+    if (!r || !controlsEl) return;
+
+    // Pick top 5 highest-consuming appliances with non-zero usage (or fallback to top 5)
+    const candidates = r.breakdown.filter(b => b.monthlyKwh > 0).slice(0, 5);
+    const list = candidates.length > 0 ? candidates : r.breakdown.slice(0, 5);
+
+    state.simPreset = null;
+    state.simItems = list.map(b => {
+      const bestAlt = window.ClickCampCalc.findBestAlternative(b, state.carbonFactors);
+      return {
+        uid: b.uid,
+        appliance_th: b.appliance_th,
+        quantity: Number(b.quantity || 1),
+        orig_option: b.option,
+        orig_watt_each: Number(b.watt_each || 0),
+        orig_weekday_hours: Number(b.weekday_hours || 0),
+        orig_holiday_hours: Number(b.holiday_hours || 0),
+        orig_monthly_cost: Number(b.monthlyCostThb || 0),
+        option: b.option,
+        watt_each: Number(b.watt_each || 0),
+        weekday_hours: Number(b.weekday_hours || 0),
+        holiday_hours: Number(b.holiday_hours || 0),
+        bestAlt: bestAlt ? { option: bestAlt.option, watt: Number(bestAlt.watt) } : null,
+        useBetterAlt: false
+      };
+    });
+
+    renderSimulatorControls();
+    updateSimulatorUI();
+  }
+
+  function renderSimulatorControls() {
+    const controlsEl = document.getElementById('sim-controls-list');
+    if (!controlsEl) return;
+
+    if (!state.simItems.length) {
+      controlsEl.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">ยังไม่มีอุปกรณ์สำหรับจำลอง</p>';
+      return;
+    }
+
+    controlsEl.innerHTML = state.simItems.map((it, idx) => `
+      <div class="sim-item" id="sim-item-${idx}">
+        <div class="sim-item-head">
+          <div class="sim-item-title">
+            ${ICONS[it.appliance_th] || '🔌'} ${escapeHtml(it.appliance_th)} × ${it.quantity}
+            <span class="sim-item-meta" id="sim-meta-${idx}">(${escapeHtml(it.option)} · ${fmt(it.watt_each, 0)} W)</span>
+          </div>
+          <span class="badge badge-est" id="sim-delta-${idx}">เท่าเดิม</span>
+        </div>
+        <div class="sim-sliders">
+          <div class="sim-slider-group">
+            <label>
+              <span>📅 วันธรรมดา (${state.household.weekdays_per_week} วัน/สัปดาห์)</span>
+              <strong id="sim-wd-val-${idx}">${fmt(it.weekday_hours, it.weekday_hours % 1 === 0 ? 0 : 1)} ชม./วัน</strong>
+            </label>
+            <input type="range" class="sim-slider" data-sim-idx="${idx}" data-sim-field="weekday_hours" min="0" max="24" step="0.5" value="${it.weekday_hours}" />
+          </div>
+          <div class="sim-slider-group">
+            <label>
+              <span>🌴 วันหยุด (${state.household.holidays_per_week} วัน/สัปดาห์)</span>
+              <strong id="sim-hd-val-${idx}">${fmt(it.holiday_hours, it.holiday_hours % 1 === 0 ? 0 : 1)} ชม./วัน</strong>
+            </label>
+            <input type="range" class="sim-slider" data-sim-idx="${idx}" data-sim-field="holiday_hours" min="0" max="24" step="0.5" value="${it.holiday_hours}" />
+          </div>
+        </div>
+        ${it.bestAlt ? `
+          <label class="sim-alt-toggle">
+            <input type="checkbox" data-sim-alt-idx="${idx}" ${it.useBetterAlt ? 'checked' : ''} />
+            <span>⚡ สลับเป็นรุ่นประหยัดกว่า: "${escapeHtml(it.bestAlt.option)}" (${fmt(it.bestAlt.watt, 0)} W เทียบกับ ${fmt(it.orig_watt_each, 0)} W)</span>
+          </label>
+        ` : ''}
+      </div>
+    `).join('');
+
+    controlsEl.querySelectorAll('.sim-slider').forEach(slider => {
+      slider.addEventListener('input', (e) => {
+        const idx = Number(e.target.dataset.simIdx);
+        const field = e.target.dataset.simField;
+        state.simItems[idx][field] = Number(e.target.value);
+        state.simPreset = null;
+        updateSimulatorUI();
+      });
+    });
+
+    controlsEl.querySelectorAll('[data-sim-alt-idx]').forEach(chk => {
+      chk.addEventListener('change', (e) => {
+        const idx = Number(e.target.dataset.simAltIdx);
+        const it = state.simItems[idx];
+        it.useBetterAlt = e.target.checked;
+        if (it.useBetterAlt && it.bestAlt) {
+          it.option = it.bestAlt.option;
+          it.watt_each = it.bestAlt.watt;
+        } else {
+          it.option = it.orig_option;
+          it.watt_each = it.orig_watt_each;
+        }
+        state.simPreset = null;
+        updateSimulatorUI();
+      });
+    });
+  }
+
+  function buildSimulatedAppliances() {
+    const overrides = new Map(state.simItems.map(it => [it.uid, it]));
+    return state.configuredItems.map(orig => {
+      const ov = overrides.get(orig.uid);
+      if (!ov) return orig;
+      return {
+        ...orig,
+        option: ov.option,
+        watt_each: ov.watt_each,
+        weekday_hours: ov.weekday_hours,
+        holiday_hours: ov.holiday_hours
+      };
+    });
+  }
+
+  function hasSimChanges() {
+    return state.simItems.some(it =>
+      it.useBetterAlt ||
+      it.weekday_hours !== it.orig_weekday_hours ||
+      it.holiday_hours !== it.orig_holiday_hours
+    );
+  }
+
+  function updateSimulatorUI() {
+    const base = state.lastResult;
+    if (!base) return;
+
+    const simApps = buildSimulatedAppliances();
+    const simRes = window.ClickCampCalc.calculateHousehold(
+      state.household, simApps, state.emissionFactor, state.pricePerKwh, state.refHouseholds
+    );
+
+    const diffCost = base.monthlyCostThb - simRes.monthlyCostThb; // positive = saved
+    const diffCo2 = base.monthlyCo2Kg - simRes.monthlyCo2Kg;     // positive = saved
+    const diffKwh = base.monthlyKwh - simRes.monthlyKwh;
+    const pctCost = base.monthlyCostThb > 0 ? (diffCost / base.monthlyCostThb) * 100 : 0;
+    const pctCo2 = base.monthlyCo2Kg > 0 ? (diffCo2 / base.monthlyCo2Kg) * 100 : 0;
+    const changed = hasSimChanges();
+
+    // Update preset button active states
+    document.querySelectorAll('[data-sim-preset]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.simPreset === state.simPreset);
+    });
+
+    // Enable/disable apply button
+    const applyBtn = document.getElementById('btn-sim-apply');
+    if (applyBtn) applyBtn.disabled = !changed;
+
+    // Status pill & transition note
+    const pill = document.getElementById('sim-status-pill');
+    const note = document.getElementById('sim-status-note');
+    const levelLabel = { GOOD: 'ดีมาก', MODERATE: 'ปานกลาง', HIGH: 'ใช้ไฟสูง' };
+    if (pill) {
+      pill.className = `sim-status-pill ${simRes.statusLevel}`;
+      pill.textContent = `${simRes.statusEmoji} ${levelLabel[simRes.statusLevel] || simRes.statusLevel}`;
+    }
+    if (note) {
+      if (!changed) {
+        note.textContent = 'ลองเลื่อนแถบด้านล่างหรือกดปุ่มเป้าหมาย เพื่อจำลองการประหยัด';
+      } else if (simRes.statusLevel !== base.statusLevel) {
+        note.textContent = `สถานะบ้านเปลี่ยนจาก ${base.statusEmoji} ${levelLabel[base.statusLevel]} → ${simRes.statusEmoji} ${levelLabel[simRes.statusLevel]}!`;
+      } else if (diffCost > 0.5) {
+        note.textContent = `ช่วยลดค่าไฟได้ประมาณ ${fmt(pctCost, 0)}% ต่อเดือน`;
+      } else if (diffCost < -0.5) {
+        note.textContent = `ค่าไฟเพิ่มขึ้นประมาณ ${fmt(Math.abs(pctCost), 0)}% ต่อเดือน`;
+      } else {
+        note.textContent = 'แทบไม่เปลี่ยนแปลงจากค่าปัจจุบัน';
+      }
+    }
+
+    // KPI boxes
+    document.getElementById('sim-after-cost').textContent = fmt(simRes.monthlyCostThb, 0);
+    document.getElementById('sim-after-co2').textContent = fmt(simRes.monthlyCo2Kg, 1);
+
+    const diffCostEl = document.getElementById('sim-diff-cost');
+    const diffCo2El = document.getElementById('sim-diff-co2');
+    const saveYearEl = document.getElementById('sim-save-year');
+    const diffKwhEl = document.getElementById('sim-diff-kwh');
+
+    if (diffCost > 0.5) {
+      diffCostEl.textContent = `ประหยัด ${fmt(diffCost, 0)} บาท/เดือน (-${fmt(pctCost, 0)}%)`;
+      diffCostEl.className = 'sim-kpi-sub good';
+      diffCo2El.textContent = `ลดได้ ${fmt(diffCo2, 1)} kgCO₂e/เดือน (-${fmt(pctCo2, 0)}%)`;
+      diffCo2El.className = 'sim-kpi-sub good';
+      saveYearEl.textContent = `+${fmt(diffCost * 12, 0)}`;
+      saveYearEl.parentElement.className = 'sim-kpi-val sim-val-good';
+      diffKwhEl.textContent = `ลดไฟได้ ${fmt(diffKwh, 1)} kWh/เดือน`;
+      diffKwhEl.className = 'sim-kpi-sub good';
+    } else if (diffCost < -0.5) {
+      diffCostEl.textContent = `เพิ่มขึ้น +${fmt(Math.abs(diffCost), 0)} บาท/เดือน (+${fmt(Math.abs(pctCost), 0)}%)`;
+      diffCostEl.className = 'sim-kpi-sub warn';
+      diffCo2El.textContent = `เพิ่มขึ้น +${fmt(Math.abs(diffCo2), 1)} kgCO₂e/เดือน`;
+      diffCo2El.className = 'sim-kpi-sub warn';
+      saveYearEl.textContent = `-${fmt(Math.abs(diffCost * 12), 0)}`;
+      saveYearEl.parentElement.className = 'sim-kpi-val sim-val-warn';
+      diffKwhEl.textContent = `ใช้ไฟเพิ่ม ${fmt(Math.abs(diffKwh), 1)} kWh/เดือน`;
+      diffKwhEl.className = 'sim-kpi-sub warn';
+    } else {
+      diffCostEl.textContent = 'เท่ากับค่าปัจจุบัน';
+      diffCostEl.className = 'sim-kpi-sub';
+      diffCo2El.textContent = 'เท่ากับค่าปัจจุบัน';
+      diffCo2El.className = 'sim-kpi-sub';
+      saveYearEl.textContent = '0';
+      saveYearEl.parentElement.className = 'sim-kpi-val';
+      diffKwhEl.textContent = '0 kWh/เดือน';
+      diffKwhEl.className = 'sim-kpi-sub';
+    }
+
+    // Smooth CSS live comparison bars
+    const maxCost = Math.max(base.monthlyCostThb, simRes.monthlyCostThb, 1);
+    const nowBar = document.getElementById('sim-bar-cost-now');
+    const simBar = document.getElementById('sim-bar-cost-sim');
+    nowBar.style.width = `${Math.max(2, (base.monthlyCostThb / maxCost) * 100)}%`;
+    simBar.style.width = `${Math.max(2, (simRes.monthlyCostThb / maxCost) * 100)}%`;
+    simBar.className = `sim-bar-fill fill-sim ${diffCost > 0.5 ? 'saved' : diffCost < -0.5 ? 'higher' : ''}`;
+    document.getElementById('sim-bar-cost-now-num').textContent = `${fmt(base.monthlyCostThb, 0)} ฿`;
+    document.getElementById('sim-bar-cost-sim-num').textContent = `${fmt(simRes.monthlyCostThb, 0)} ฿`;
+
+    // Carbon Story Visualizer (shows SAVINGS when reduced, otherwise current footprint)
+    const storyTitle = document.getElementById('sim-story-title');
+    const storyGrid = document.getElementById('sim-story-grid');
+    const isSaving = diffCo2 > 0.1;
+    const targetCo2 = isSaving ? diffCo2 : simRes.monthlyCo2Kg;
+    const eq = window.ClickCampCalc.getCarbonEquivalents(targetCo2, state.emissionFactor);
+    if (storyTitle) {
+      storyTitle.textContent = isSaving
+        ? `🎉 คาร์บอนที่ลดได้ (${fmt(diffCo2, 1)} kgCO₂e/เดือน) เทียบเท่ากับ:`
+        : `🌍 การปล่อยคาร์บอนของบ้านคุณ (${fmt(simRes.monthlyCo2Kg, 1)} kgCO₂e/เดือน) เทียบเท่ากับ:`;
+    }
+    if (storyGrid) {
+      storyGrid.innerHTML = `
+        <div class="sim-story-item">
+          <span class="sim-story-icon">🌳</span>
+          <div>
+            <div class="sim-story-num">${fmt(eq.treesPerYear, 1)} ต้น/ปี</div>
+            <div class="sim-story-desc">${isSaving ? 'ช่วยดูดซับ CO₂ ได้เท่าปลูกต้นไม้' : 'ต้องปลูกต้นไม้เพื่อดูดซับ'}</div>
+          </div>
+        </div>
+        <div class="sim-story-item">
+          <span class="sim-story-icon">🚗</span>
+          <div>
+            <div class="sim-story-num">${fmt(eq.carKmPerMonth, 0)} กม./เดือน</div>
+            <div class="sim-story-desc">${isSaving ? 'เทียบเท่างดขับรถยนต์น้ำมัน' : 'เทียบเท่าการขับรถยนต์น้ำมัน'}</div>
+          </div>
+        </div>
+        <div class="sim-story-item">
+          <span class="sim-story-icon">📱</span>
+          <div>
+            <div class="sim-story-num">${fmt(eq.phoneChargesPerMonth, 0)} ครั้ง/เดือน</div>
+            <div class="sim-story-desc">${isSaving ? 'พลังงานเทียบเท่าชาร์จมือถือ' : 'เทียบเท่าชาร์จสมาร์ทโฟนเต็ม'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Per-item live badges, labels & sync
+    const simBreakdownMap = new Map(simRes.breakdown.map(b => [b.uid, b]));
+    state.simItems.forEach((it, idx) => {
+      const card = document.getElementById(`sim-item-${idx}`);
+      const wdLbl = document.getElementById(`sim-wd-val-${idx}`);
+      const hdLbl = document.getElementById(`sim-hd-val-${idx}`);
+      const meta = document.getElementById(`sim-meta-${idx}`);
+      const deltaEl = document.getElementById(`sim-delta-${idx}`);
+
+      if (wdLbl) wdLbl.textContent = `${fmt(it.weekday_hours, it.weekday_hours % 1 === 0 ? 0 : 1)} ชม./วัน`;
+      if (hdLbl) hdLbl.textContent = `${fmt(it.holiday_hours, it.holiday_hours % 1 === 0 ? 0 : 1)} ชม./วัน`;
+      if (meta) meta.textContent = `(${it.option} · ${fmt(it.watt_each, 0)} W)`;
+
+      const itemChanged =
+        it.useBetterAlt ||
+        it.weekday_hours !== it.orig_weekday_hours ||
+        it.holiday_hours !== it.orig_holiday_hours;
+      if (card) card.classList.toggle('modified', itemChanged);
+
+      const sb = simBreakdownMap.get(it.uid);
+      const itemDiff = it.orig_monthly_cost - (sb ? sb.monthlyCostThb : it.orig_monthly_cost);
+      if (deltaEl) {
+        if (itemDiff > 0.5) {
+          deltaEl.className = 'badge badge-good';
+          deltaEl.textContent = `-${fmt(itemDiff, 0)} บาท/เดือน`;
+        } else if (itemDiff < -0.5) {
+          deltaEl.className = 'badge badge-high';
+          deltaEl.textContent = `+${fmt(Math.abs(itemDiff), 0)} บาท/เดือน`;
+        } else {
+          deltaEl.className = 'badge badge-est';
+          deltaEl.textContent = 'เท่าเดิม';
+        }
+      }
+    });
+  }
+
+  function roundHalf(n) {
+    return Math.max(0, Math.min(24, Math.round(n * 2) / 2));
+  }
+
+  function applySimPreset(mode) {
+    if (!state.simItems.length) return;
+    state.simPreset = mode === 'reset' ? null : mode;
+
+    // Reset all first
+    state.simItems.forEach(it => {
+      it.useBetterAlt = false;
+      it.option = it.orig_option;
+      it.watt_each = it.orig_watt_each;
+      it.weekday_hours = it.orig_weekday_hours;
+      it.holiday_hours = it.orig_holiday_hours;
+    });
+
+    if (mode === 'save15') {
+      // Trim hours of top simulated appliances gradually (~20% per item, min 0.5h if originally > 0)
+      state.simItems.forEach(it => {
+        if (it.orig_weekday_hours > 0) it.weekday_hours = Math.max(0.5, roundHalf(it.orig_weekday_hours * 0.8));
+        if (it.orig_holiday_hours > 0) it.holiday_hours = Math.max(0.5, roundHalf(it.orig_holiday_hours * 0.8));
+      });
+    } else if (mode === 'save30') {
+      // Enable lower-watt alternatives where available and reduce hours by ~20%
+      state.simItems.forEach(it => {
+        if (it.bestAlt) {
+          it.useBetterAlt = true;
+          it.option = it.bestAlt.option;
+          it.watt_each = it.bestAlt.watt;
+        }
+        if (it.orig_weekday_hours > 0) it.weekday_hours = Math.max(0.5, roundHalf(it.orig_weekday_hours * 0.8));
+        if (it.orig_holiday_hours > 0) it.holiday_hours = Math.max(0.5, roundHalf(it.orig_holiday_hours * 0.75));
+      });
+    } else if (mode === 'eco') {
+      // Enable all lower-watt alternatives and trim hours by ~35%
+      state.simItems.forEach(it => {
+        if (it.bestAlt) {
+          it.useBetterAlt = true;
+          it.option = it.bestAlt.option;
+          it.watt_each = it.bestAlt.watt;
+        }
+        if (it.orig_weekday_hours > 0) it.weekday_hours = Math.max(0.5, roundHalf(it.orig_weekday_hours * 0.65));
+        if (it.orig_holiday_hours > 0) it.holiday_hours = Math.max(0.5, roundHalf(it.orig_holiday_hours * 0.6));
+      });
+    }
+
+    renderSimulatorControls();
+    updateSimulatorUI();
+  }
+
+  async function applySimToHousehold() {
+    if (!hasSimChanges()) return;
+    state.configuredItems = buildSimulatedAppliances();
+    await handleCalculateAndSave();
+    toast('✓ นำแผนที่จำลองไปใช้และอัปเดตแดชบอร์ดแล้ว');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+  </script>
   <script>
     // Lightweight motion engine (split headings, scroll reveal, count-up, native smooth scroll, mobile menu)
     document.documentElement.classList.add('js');
