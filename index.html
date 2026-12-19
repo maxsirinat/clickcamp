@@ -2160,6 +2160,156 @@ img, svg, video, canvas { max-width: 100%; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
+
+/* ===== CLICKCAMP HOME HERO — VELIA HOUSE-FIRST LAYOUT =====
+   Homepage presentation only. Existing IDs, controls, calculations and app flow stay unchanged. */
+.cc-home-hero {
+  padding: 124px 0 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(210,174,139,.20), transparent 55%),
+    linear-gradient(180deg, #f6f0e7 0%, #f2e9dd 72%, #f6f0e7 100%);
+}
+.cc-hero-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 24px;
+  min-height: 0;
+}
+.cc-house-visual {
+  order: -1;
+  width: 100%;
+  height: clamp(520px, 54vw, 740px);
+  min-height: 0;
+  max-width: 100%;
+  border-radius: 34px;
+  background:
+    radial-gradient(ellipse at 50% 55%, rgba(255,253,249,.98), rgba(255,253,249,.58) 42%, transparent 72%),
+    linear-gradient(145deg, #eee1d1 0%, #f8f3eb 48%, #e8d8c7 100%);
+  border: 1px solid rgba(255,255,255,.82);
+  box-shadow: 0 34px 80px -42px rgba(59,33,22,.24), inset 0 1px 0 rgba(255,255,255,.92);
+}
+.cc-house-mark {
+  width: min(62%, 650px);
+  filter: drop-shadow(0 24px 24px rgba(59,33,22,.16));
+}
+.cc-house-glow {
+  width: 58%;
+  height: 25%;
+  bottom: 12%;
+  background: rgba(190,145,105,.24);
+}
+.cc-hero-copy {
+  order: 2;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 0 28px;
+  text-align: center;
+}
+.cc-hero-copy .eyebrow { margin-bottom: 2px; }
+.cc-hero-overline {
+  margin: 12px 0 7px;
+  color: #8b6048;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.cc-hero-title {
+  font-size: clamp(28px, 3.1vw, 42px);
+  line-height: 1.14;
+  letter-spacing: -.04em;
+  font-weight: 500;
+  color: #3a2419;
+}
+.cc-hero-title span { color: #96745d; }
+.cc-hero-description {
+  max-width: 650px;
+  margin: 12px auto 0;
+  color: #756357;
+  font-size: clamp(13px, 1.15vw, 15px);
+  line-height: 1.75;
+}
+.cc-hero-actions { justify-content: center; margin-top: 20px; }
+.cc-main-cta {
+  min-height: 50px;
+  padding: 0 25px;
+  border-radius: 999px;
+  background: #3b2116;
+  color: #f6ede2;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 12px 28px -12px rgba(59,33,22,.42);
+}
+.cc-main-cta:hover { box-shadow: 0 16px 32px -12px rgba(59,33,22,.48); }
+.cc-hero-note {
+  justify-content: center;
+  margin-top: 17px;
+  color: #8a796b;
+}
+.cc-note-dot {
+  background: #7f9874;
+  box-shadow: 0 0 0 5px rgba(127,152,116,.14);
+}
+.cc-cloud {
+  background: rgba(255,253,249,.9);
+  border-color: rgba(255,255,255,.96);
+  box-shadow: 0 14px 34px rgba(75,48,31,.12);
+}
+.cc-cloud b { color: #4b3426; }
+.cc-cloud small { color: #9b8878; }
+.cc-visual-label {
+  background: rgba(255,253,249,.94);
+  border-color: rgba(255,255,255,.98);
+  box-shadow: 0 12px 30px rgba(75,48,31,.12);
+}
+.cc-visual-label b { color: #4b3426; }
+.cc-visual-label small { color: #948274; }
+.cc-label-icon { background: #eee3d6; color: #8b6048; }
+.cc-visual-caption { color: #9a8879; }
+.cc-hero-bottom {
+  border-top-color: rgba(91,64,46,.14);
+  color: #8a796b;
+}
+.cc-hero-bottom > span:first-child, .cc-hero-bottom a { color: #80583f; }
+
+@media (max-width: 900px) {
+  .cc-home-hero { padding-top: 108px; }
+  .cc-hero-layout { display: flex; flex-direction: column; gap: 20px; }
+  .cc-house-visual {
+    order: -1;
+    width: 100%;
+    height: clamp(440px, 72vw, 620px);
+    min-height: 0;
+    margin: 0 auto;
+  }
+  .cc-house-mark { width: min(70%, 560px); }
+  .cc-hero-copy { order: 2; padding: 0 0 24px; }
+}
+@media (max-width: 600px) {
+  .cc-home-hero { padding: 96px 0 20px; }
+  .cc-hero-layout { gap: 16px; }
+  .cc-house-visual {
+    height: clamp(360px, 108vw, 460px);
+    min-height: 0;
+    border-radius: 24px;
+  }
+  .cc-house-mark { width: min(78%, 390px); }
+  .cc-cloud-one { top: 10%; left: 2%; }
+  .cc-cloud-two { top: 22%; right: 2%; }
+  .cc-cloud-three { top: 4%; right: 29%; }
+  .cc-label-carbon { top: 53%; left: 1%; }
+  .cc-label-money { right: 1%; bottom: 11%; }
+  .cc-visual-label { padding: 7px 8px; }
+  .cc-hero-copy { padding: 0 2px 18px; }
+  .cc-hero-title { font-size: clamp(27px, 7.4vw, 36px); }
+  .cc-hero-description { font-size: 12.5px; line-height: 1.7; }
+  .cc-hero-actions { margin-top: 17px; }
+  .cc-main-cta { width: 100%; min-height: 50px; }
+  .cc-hero-note { font-size: 10px; }
+  .cc-hero-bottom { padding-top: 14px; }
+}
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
