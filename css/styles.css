@@ -1793,3 +1793,28 @@ th:last-child { border-radius: 0 10px 10px 0; }
   .house-main, .house-spark, .energy-smoke, .energy-coin, .energy-float-label { animation: none !important; }
   .energy-smoke { opacity: .75; }
 }
+
+
+/* CLICKCAMP 3S brand concept */
+.three-s-concept {
+  margin: 22px 0 4px;
+  padding: 18px 20px;
+  max-width: 760px;
+  border: 1px solid rgba(37, 99, 235, .16);
+  border-radius: 18px;
+  background: linear-gradient(110deg, rgba(239,246,255,.92), rgba(255,255,255,.88));
+  box-shadow: 0 10px 28px rgba(37, 99, 235, .06);
+}
+.three-s-label { display: block; margin-bottom: 6px; color: var(--primary); font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.three-s-concept h2 { color: var(--text); font-family: 'Inter Tight', 'Noto Sans Thai', sans-serif; font-size: clamp(17px, 2.2vw, 23px); line-height: 1.35; font-weight: 700; }
+.three-s-concept h2 span { color: var(--primary); }
+.three-s-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.three-s-points > span { display: flex; flex-direction: column; gap: 2px; color: var(--primary-dark); font-size: 12px; font-weight: 700; }
+.three-s-points b { color: #8aa8d9; font-size: 10px; letter-spacing: .08em; }
+.three-s-points small { color: var(--text-muted); font-size: 10px; font-weight: 400; }
+@media (max-width: 640px) {
+  .three-s-concept { margin-top: 18px; padding: 16px; }
+  .three-s-points { grid-template-columns: 1fr; gap: 9px; }
+  .three-s-points > span { display: grid; grid-template-columns: 25px 1fr; align-items: baseline; }
+  .three-s-points small { grid-column: 2; }
+}
