@@ -134,6 +134,12 @@
   }
 
   function bindEvents() {
+    // Brand logo always returns to the home (landing) page from every view.
+    document.getElementById('brand-home').addEventListener('click', (event) => {
+      event.preventDefault();
+      showView('landing');
+    });
+
     // Landing page buttons
     document.getElementById('btn-go-login').addEventListener('click', () => showView('auth'));
     document.getElementById('btn-close-auth').addEventListener('click', () => showView('landing'));
