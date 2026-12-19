@@ -133,6 +133,9 @@
         await onSignedIn(session.user);
       } else if (!session) {
         state.user = null;
+        state.hasCompletedAssessment = false;
+        state.lastResult = null;
+        state.configuredItems = [];
         showView('landing');
       }
     });
@@ -321,6 +324,9 @@
 
   async function onSignedIn(user) {
     state.user = user;
+    state.hasCompletedAssessment = false;
+    state.lastResult = null;
+    state.configuredItems = [];
     document.getElementById('user-pill').textContent = `👤 ${user.user_metadata?.full_name || user.email}`;
 
     // Try loading existing household assessment from Supabase
