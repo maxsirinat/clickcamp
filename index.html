@@ -102,18 +102,10 @@
             <option value="ภาคใต้">ภาคใต้</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>จำนวนวันธรรมดา / สัปดาห์</label>
-          <input type="number" class="input" id="hh-weekdays" min="0" max="7" value="5" />
-        </div>
-        <div class="form-group">
-          <label>จำนวนวันหยุด / สัปดาห์</label>
-          <input type="number" class="input" id="hh-holidays" min="0" max="7" value="2" />
-        </div>
       </div>
 
       <div class="wizard-footer">
-        <span style="font-size:12.5px; color:var(--text-muted);">รวมทั้งหมด <strong id="total-days-week">7</strong> วัน/สัปดาห์</span>
+        <span style="font-size:12.5px; color:var(--text-muted);">ขั้นตอนถัดไป: เลือกเครื่องใช้ไฟฟ้าที่มีในบ้าน</span>
         <button class="btn btn-primary" id="to-step-2">ถัดไป: เลือกเครื่องใช้ไฟฟ้า →</button>
       </div>
     </div>
@@ -142,8 +134,23 @@
 
     <!-- Step 4: Usage Time Configuration -->
     <div class="card wizard-step hidden" id="step-4">
-      <h2 class="card-title">ขั้นตอนที่ 4: กำหนดเวลาใช้งาน (แยกวันธรรมดา และวันหยุด)</h2>
-      <p class="card-desc">ปรับเวลาได้ทีละ 30 นาที (น้อยกว่า 30 นาที, 30 นาที, หรือ 1–24 ชั่วโมง)</p>
+      <h2 class="card-title">ขั้นตอนที่ 4: การใช้งานในวันธรรมดาและวันหยุด</h2>
+      <p class="card-desc">ระบุจำนวนวันต่อสัปดาห์และเวลาใช้งานของแต่ละเครื่องใช้ไฟฟ้าแยกกัน เพื่อให้คำนวณค่าไฟและ CO₂ ได้ละเอียดที่สุด</p>
+
+      <div class="time-split" style="margin-bottom:18px;">
+        <div class="time-box">
+          <h5>📅 วันธรรมดา (มีกี่วัน/สัปดาห์?)</h5>
+          <input type="number" class="input" id="hh-weekdays" min="0" max="7" value="5" />
+        </div>
+        <div class="time-box">
+          <h5>🌴 วันหยุด (มีกี่วัน/สัปดาห์?)</h5>
+          <input type="number" class="input" id="hh-holidays" min="0" max="7" value="2" />
+        </div>
+      </div>
+      <div class="info-note" style="margin-bottom:16px;">
+        รวมทั้งหมด <strong id="total-days-week">7</strong> วัน/สัปดาห์ (แนะนำให้รวมกันเท่ากับ 7 วัน)
+      </div>
+
       <div id="appliance-time-list"></div>
       <div class="wizard-footer">
         <button class="btn btn-outline" id="back-to-3">← ย้อนกลับ</button>

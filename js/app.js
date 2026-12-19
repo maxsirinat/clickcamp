@@ -127,28 +127,26 @@
       goToStep(1);
     });
 
-    // Step 1 day counter
+    // Step 4 day counter
     const updateDays = () => {
       const wd = Number(document.getElementById('hh-weekdays').value || 0);
       const hd = Number(document.getElementById('hh-holidays').value || 0);
+      state.household.weekdays_per_week = wd;
+      state.household.holidays_per_week = hd;
       document.getElementById('total-days-week').textContent = wd + hd;
+      document.querySelectorAll('.wd-days-label').forEach(el => { el.textContent = wd; });
+      document.querySelectorAll('.hd-days-label').forEach(el => { el.textContent = hd; });
     };
     document.getElementById('hh-weekdays').addEventListener('input', updateDays);
     document.getElementById('hh-holidays').addEventListener('input', updateDays);
 
     // Wizard navigation
     document.getElementById('to-step-2').addEventListener('click', () => {
-      const wd = Number(document.getElementById('hh-weekdays').value || 0);
-      const hd = Number(document.getElementById('hh-holidays').value || 0);
-      if (wd + hd !== 7) {
-        toast('แนะนำให้จำนวนวันธรรมดา + วันหยุด รวมกันเท่ากับ 7 วัน/สัปดาห์');
-      }
       state.household = {
+        ...state.household,
         home_type: document.getElementById('hh-type').value,
         residents: Math.max(1, Number(document.getElementById('hh-residents').value || 1)),
-        region: document.getElementById('hh-region').value,
-        weekdays_per_week: wd,
-        holidays_per_week: hd
+        region: document.getElementById('hh-region').value
       };
       renderStep2();
       goToStep(2);
@@ -383,25 +381,34 @@
   }
 
   function renderStep4() {
+    document.getElementById('hh-weekdays').value = state.household.weekdays_per_week;
+    document.getElementById('hh-holidays').value = state.household.holidays_per_week;
+    document.getElementById('total-days-week').textContent =
+      Number(state.household.weekdays_per_week) + Number(state.household.holidays_per_week);
+
     const box = document.getElementById('appliance-time-list');
-    box.innerHTML = state.configuredItems.map((item, idx) => `
-      <div class="config-card">
-        <div class="config-card-head">
-          <h4>${ICONS[item.appliance_th] || '🔌'} ${item.appliance_th} × ${item.quantity} เครื่อง</h4>
-          <span class="badge badge-est">${item.option} · ${fmt(item.watt_each, 0)} W</span>
+    box.innerHTML = `
+      <div class="time-split">
+        <div class="time-box">
+          <h4 style="color:var(--primary-dark); margin-bottom:10px;">📅 A. รายละเอียดวันธรรมดา (<span class="wd-days-label">${state.household.weekdays_per_week}</span> วัน/สัปดาห์)</h4>
+          ${state.configuredItems.map((item, idx) => `
+            <div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+              <div style="font-size:13px; font-weight:700; margin-bottom:4px;">${ICONS[item.appliance_th] || '🔌'} ${item.appliance_th} × ${item.quantity} <span style="font-weight:400; color:var(--text-muted);">(${fmt(item.watt_each, 0)} W)</span></div>
+              ${renderTimeSelect(item.weekday_hours, 'wd-select', idx)}
+            </div>
+          `).join('')}
         </div>
-        <div class="time-split">
-          <div class="time-box">
-            <h5>📅 วันธรรมดา (${state.household.weekdays_per_week} วัน/สัปดาห์)</h5>
-            ${renderTimeSelect(item.weekday_hours, 'wd-select', idx)}
-          </div>
-          <div class="time-box">
-            <h5>🌴 วันหยุด (${state.household.holidays_per_week} วัน/สัปดาห์)</h5>
-            ${renderTimeSelect(item.holiday_hours, 'hd-select', idx)}
-          </div>
+        <div class="time-box">
+          <h4 style="color:var(--primary-dark); margin-bottom:10px;">🌴 B. รายละเอียดวันหยุด (<span class="hd-days-label">${state.household.holidays_per_week}</span> วัน/สัปดาห์)</h4>
+          ${state.configuredItems.map((item, idx) => `
+            <div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+              <div style="font-size:13px; font-weight:700; margin-bottom:4px;">${ICONS[item.appliance_th] || '🔌'} ${item.appliance_th} × ${item.quantity} <span style="font-weight:400; color:var(--text-muted);">(${fmt(item.watt_each, 0)} W)</span></div>
+              ${renderTimeSelect(item.holiday_hours, 'hd-select', idx)}
+            </div>
+          `).join('')}
         </div>
       </div>
-    `).join('');
+    `;
 
     box.querySelectorAll('.wd-select').forEach(sel => {
       sel.addEventListener('change', (e) => {
