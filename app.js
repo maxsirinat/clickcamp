@@ -118,6 +118,19 @@
     });
 
     document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+
+    // Main landing hero CTA: require sign-in, then start the household assessment.
+    const startQuizButton = document.getElementById('btn-start-quiz');
+    if (startQuizButton) {
+      startQuizButton.addEventListener('click', () => {
+        if (!state.user) {
+          showView('auth');
+          return;
+        }
+        showView('wizard');
+        goToStep(1);
+      });
+    }
     document.getElementById('btn-logout').addEventListener('click', async () => {
       await supabase.auth.signOut();
       toast('ออกจากระบบเรียบร้อย');
