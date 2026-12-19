@@ -27,6 +27,7 @@
   const state = {
     authMode: 'login',
     user: null,
+    hasCompletedAssessment: false,
     carbonFactors: [],
     refHouseholds: [],
     emissionFactor: cfg.EMISSION_FACTOR_KWH,
@@ -84,6 +85,10 @@
     document.getElementById('user-pill').classList.toggle('hidden', !isLoggedIn);
     document.getElementById('btn-logout').classList.toggle('hidden', !isLoggedIn);
     document.getElementById('btn-edit-assessment').classList.toggle('hidden', !isLoggedIn || name !== 'dashboard');
+    const viewHouseholdBtn = document.getElementById('btn-view-household');
+    if (viewHouseholdBtn) {
+      viewHouseholdBtn.classList.toggle('hidden', !isLoggedIn || !state.hasCompletedAssessment || name !== 'landing');
+    }
     document.body.classList.remove('menu-open');
     window.scrollTo({ top: 0 });
   }
@@ -158,6 +163,11 @@
 
     // Landing page buttons
     document.getElementById('btn-go-login').addEventListener('click', () => showView('auth'));
+    document.getElementById('btn-view-household').addEventListener('click', () => {
+      if (!state.user || !state.hasCompletedAssessment || !state.lastResult) return;
+      renderDashboard();
+      showView('dashboard');
+    });
     document.getElementById('btn-start-quiz').addEventListener('click', () => {
       if (state.user) {
         showView('wizard');
@@ -350,6 +360,7 @@
           state.lastResult = window.ClickCampCalc.calculateHousehold(
             state.household, state.configuredItems, state.emissionFactor, state.pricePerKwh, state.refHouseholds
           );
+          state.hasCompletedAssessment = true;
           renderDashboard();
           showView('dashboard');
           return;
@@ -511,6 +522,7 @@
     state.lastResult = window.ClickCampCalc.calculateHousehold(
       state.household, state.configuredItems, state.emissionFactor, state.pricePerKwh, state.refHouseholds
     );
+    state.hasCompletedAssessment = true;
 
     // Save to Supabase private tables (if v2_schema_rls.sql is applied)
     try {
