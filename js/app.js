@@ -75,10 +75,14 @@
       document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
     });
     const isLoggedIn = Boolean(state.user);
+    const navLinks = document.getElementById('landing-nav-links');
+    if (navLinks) navLinks.classList.toggle('hidden', name !== 'landing');
     document.getElementById('btn-go-login').classList.toggle('hidden', isLoggedIn || name === 'auth');
     document.getElementById('user-pill').classList.toggle('hidden', !isLoggedIn);
     document.getElementById('btn-logout').classList.toggle('hidden', !isLoggedIn);
     document.getElementById('btn-edit-assessment').classList.toggle('hidden', !isLoggedIn || name !== 'dashboard');
+    document.body.classList.remove('menu-open');
+    window.scrollTo({ top: 0 });
   }
 
   function goToStep(stepNum) {
@@ -101,6 +105,10 @@
   }
 
   async function init() {
+    if (window.Chart) {
+      window.Chart.defaults.font.family = "'Inter Tight', 'Noto Sans Thai', system-ui, sans-serif";
+      window.Chart.defaults.color = '#5b4a3f';
+    }
     bindEvents();
     await loadReferenceData();
 
@@ -556,8 +564,8 @@
         datasets: [{
           label: 'kWh/เดือน',
           data: r.breakdown.map(b => Number(b.monthlyKwh.toFixed(1))),
-          backgroundColor: '#2563eb',
-          borderRadius: 6
+          backgroundColor: '#d4612f',
+          borderRadius: 8
         }]
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
@@ -571,7 +579,8 @@
         labels: ['วันธรรมดา (kWh/เดือน)', 'วันหยุด (kWh/เดือน)'],
         datasets: [{
           data: [Number(r.weekdayMonthlyKwh.toFixed(1)), Number(r.holidayMonthlyKwh.toFixed(1))],
-          backgroundColor: ['#2563eb', '#60a5fa']
+          backgroundColor: ['#3b2116', '#e2875c'],
+          borderWidth: 0
         }]
       },
       options: { responsive: true, maintainAspectRatio: false }
@@ -586,8 +595,8 @@
         datasets: [{
           label: 'kgCO₂e/เดือน',
           data: r.breakdown.map(b => Number(b.monthlyCo2Kg.toFixed(1))),
-          backgroundColor: '#16a34a',
-          borderRadius: 6
+          backgroundColor: '#6b9666',
+          borderRadius: 8
         }]
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
@@ -655,7 +664,7 @@
           datasets: [{
             label: 'ค่าไฟ (บาท/เดือน)',
             data: [Number(r.monthlyCostThb.toFixed(0)), Number(afterCost.toFixed(0))],
-            backgroundColor: ['#dc2626', '#16a34a'],
+            backgroundColor: ['#b84a32', '#527c4d'],
             borderRadius: 10,
             barThickness: 58
           }]
@@ -680,7 +689,7 @@
           datasets: [{
             label: 'CO₂ (kgCO₂e/เดือน)',
             data: [Number(r.monthlyCo2Kg.toFixed(1)), Number(afterCo2.toFixed(1))],
-            backgroundColor: ['#ea580c', '#2563eb'],
+            backgroundColor: ['#c97b42', '#3b2116'],
             borderRadius: 10,
             barThickness: 58
           }]
@@ -814,13 +823,13 @@
           tension: 0.15,
           fill: {
             target: 'origin',
-            above: 'rgba(22, 163, 74, 0.16)',
-            below: 'rgba(220, 38, 38, 0.14)'
+            above: 'rgba(82, 124, 77, 0.16)',
+            below: 'rgba(184, 74, 50, 0.14)'
           },
           segment: {
-            borderColor: ctx => (ctx.p1.parsed.y >= 0 ? '#16a34a' : '#dc2626')
+            borderColor: ctx => (ctx.p1.parsed.y >= 0 ? '#527c4d' : '#b84a32')
           },
-          pointBackgroundColor: ctx => (ctx.parsed?.y >= 0 ? '#16a34a' : '#dc2626'),
+          pointBackgroundColor: ctx => (ctx.parsed?.y >= 0 ? '#527c4d' : '#b84a32'),
           pointBorderColor: '#fff',
           pointBorderWidth: 1
         }]
@@ -844,7 +853,7 @@
         scales: {
           y: {
             grid: {
-              color: (ctx) => (ctx.tick?.value === 0 ? '#0f172a' : '#e2eaf3'),
+              color: (ctx) => (ctx.tick?.value === 0 ? '#2a1a12' : 'rgba(42, 26, 18, 0.08)'),
               lineWidth: (ctx) => (ctx.tick?.value === 0 ? 1.5 : 1)
             },
             ticks: {

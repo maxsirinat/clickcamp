@@ -4,91 +4,348 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CLICKCAMP — วิเคราะห์พลังงานและคาร์บอนในบ้านอัจฉริยะ</title>
+  <meta name="description" content="รู้จักการใช้ไฟในบ้านคุณ เพื่อลดค่าไฟและลดคาร์บอน ด้วยการคำนวณจากข้อมูลจริง" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <!-- Header -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">⚡</div>
-      <div>
-        <h1>CLICKCAMP</h1>
-        <span>แพลตฟอร์มจัดการพลังงานและลดคาร์บอนในบ้าน</span>
+  <!-- Fixed Velia-Style Frosted Header -->
+  <header class="topbar" id="nav">
+    <div class="wrap topbar-inner">
+      <nav class="nav-l" id="landing-nav-links">
+        <a href="#features" class="nav-pill">จุดเด่น</a>
+        <a href="#steps" class="nav-pill">ขั้นตอน</a>
+        <a href="#start-footer" class="nav-pill">เริ่มต้น</a>
+      </nav>
+
+      <a href="#top" class="brand" id="brand-home" aria-label="CLICKCAMP">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="currentColor">
+            <path d="M5 5h13v13H5zM22 22h13v13H22z"/>
+            <path d="M22 5a13 13 0 0 1 13 13H22zM18 35A13 13 0 0 1 5 22h13z"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <h1>CLICKCAMP</h1>
+        </span>
+      </a>
+
+      <div class="topbar-actions" id="topbar-actions">
+        <span class="user-pill hidden" id="user-pill"></span>
+        <button class="btn btn-primary btn-sm" id="btn-go-login">เข้าสู่ระบบ</button>
+        <button class="btn btn-outline btn-sm hidden" id="btn-edit-assessment">✏️ แก้ไขข้อมูลบ้าน</button>
+        <button class="btn btn-outline btn-sm hidden" id="btn-logout">ออกจากระบบ</button>
+        <button class="burger" id="burger" type="button" aria-label="เปิดเมนู"><i></i><i></i></button>
       </div>
-    </div>
-    <div class="topbar-actions" id="topbar-actions">
-      <span class="user-pill hidden" id="user-pill"></span>
-      <button class="btn btn-primary btn-sm" id="btn-go-login">เข้าสู่ระบบ</button>
-      <button class="btn btn-outline btn-sm hidden" id="btn-edit-assessment">✏️ แก้ไขข้อมูลบ้าน</button>
-      <button class="btn btn-outline btn-sm hidden" id="btn-logout">ออกจากระบบ</button>
     </div>
   </header>
 
-  <!-- VIEW 0: Landing / Main Page -->
-  <main id="view-landing" class="container">
+  <!-- Mobile Overlay Menu -->
+  <div class="mmenu" id="mmenu" aria-hidden="true">
+    <a href="#features">จุดเด่น</a>
+    <a href="#steps">ขั้นตอน</a>
+    <a href="#start-footer">เริ่มต้น</a>
+    <a href="#top" id="mmenu-login-link">เข้าสู่ระบบ</a>
+  </div>
+
+  <div id="top"></div>
+
+  <!-- VIEW 0: Landing / Main Page (Velia Editorial Layout) -->
+  <main id="view-landing" class="landing-wrap">
+    <!-- Section 1: Hero -->
     <section class="hero">
-      <div class="hero-badge">⚡ AI-Powered Household Energy &amp; Carbon Platform</div>
-      <h2>รู้จักการใช้ไฟในบ้านคุณ<br>เพื่อ <span>ลดค่าไฟ</span> และ <span>ลดคาร์บอน</span></h2>
-      <p>
-        CLICKCAMP ช่วยคำนวณปริมาณการใช้ไฟฟ้า ค่าไฟฟ้า และก๊าซเรือนกระจก (CO₂) จากเครื่องใช้ไฟฟ้าจริงในบ้านของคุณ
-        แยกวันธรรมดาและวันหยุด พร้อมคำแนะนำที่ทำได้จริงเพื่อประหยัดเงินและลดภาวะโลกร้อน
-      </p>
-      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-        <button class="btn btn-primary hero-cta" id="btn-start-quiz">🚀 มาเริ่มทำแบบทดสอบกัน</button>
+      <div class="wrap">
+        <div class="hero-head">
+          <span class="eyebrow rv" style="--base:80ms">Household Energy &amp; Carbon Platform</span>
+          <h1 class="h-display split" data-split style="--base:160ms">รู้จักการใช้ไฟ<br>ลดค่าไฟ &amp; คาร์บอน</h1>
+          <p class="hero-sub rv" style="--base:620ms">
+            เปลี่ยนข้อมูลเครื่องใช้ไฟฟ้าในบ้าน ให้เป็นแผนลดค่าไฟและก๊าซเรือนกระจก (CO₂) ที่ทำได้จริง
+          </p>
+          <div class="hero-cta-row rv" style="--base:760ms">
+            <button class="btn btn-primary hero-cta" id="btn-start-quiz">มาเริ่มทำแบบทดสอบกัน</button>
+            <a href="#features" class="nav-pill hero-sec-link">ดูความสามารถทั้งหมด ↓</a>
+          </div>
+        </div>
+
+        <!-- Frosted Showcase Stage -->
+        <div class="hero-card rv rv-scale" style="--base:840ms">
+          <div class="hero-aura"></div>
+          <div class="hero-studio">
+            <!-- Left Preview Panel: Mock Smart Analysis -->
+            <div class="studio-chat">
+              <div class="studio-top">
+                <span>Household Energy Story</span>
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3.5l3 3 3-3"/></svg>
+              </div>
+              <div class="studio-bubble">บ้านเดี่ยว 3 คน กรุงเทพฯ อยากรู้ว่าค่าไฟส่วนใหญ่มาจากเครื่องใช้ไฟฟ้าอะไร?</div>
+              <div class="studio-ai">
+                <span class="studio-ai-ic">
+                  <svg viewBox="0 0 40 40" fill="#2a1a12"><path d="M5 5h13v13H5zM22 22h13v13H22z"/><path d="M22 5a13 13 0 0 1 13 13H22zM18 35A13 13 0 0 1 5 22h13z"/></svg>
+                </span>
+                <p>วิเคราะห์จากฐานข้อมูลกำลังไฟ (Watt) และค่า Carbon Factor ไทย (0.475 kgCO₂e/kWh) พบว่าเครื่องปรับอากาศคิดเป็นสัดส่วนสูงสุดของบ้านครับ</p>
+              </div>
+              <div class="studio-bubble">ถ้าปรับลดวันละ 2 ชม. หรือเปลี่ยนเป็นรุ่นเบอร์ 5 จะลดได้แค่ไหน?</div>
+              <div class="studio-ai">
+                <p>ลองลากปรับใน <strong>What-If Simulator</strong> หรือดูจุดคืนทุนโซลาร์เซลล์ได้ทันทีบนแดชบอร์ดของคุณ</p>
+              </div>
+              <div class="studio-foot">
+                <div>
+                  <small>ENERGY BLUEPRINT</small>
+                  <strong>ลดค่าไฟได้สูงสุด ~28%</strong>
+                </div>
+                <div class="studio-slider-demo">
+                  <small>ประสิทธิภาพพลังงาน</small>
+                  <div class="studio-track"><b id="landing-demo-track"></b></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Preview Panel: Clean Metric Suite -->
+            <div class="studio-side">
+              <div class="studio-side-head">Live Carbon Snapshot</div>
+              <div class="studio-metric-card">
+                <span class="studio-metric-lbl">ประเมินเบื้องต้น</span>
+                <div class="studio-metric-big">0.475 <small>kgCO₂/kWh</small></div>
+                <p>Grid Emission Factor ค่าเฉลี่ยประเทศไทย</p>
+              </div>
+              <div class="studio-mini-list">
+                <div class="studio-mini-row">
+                  <span class="dot-sage"></span>
+                  <div><b>What-If Simulator</b><em>ลากปรับชั่วโมงใช้งานสด</em></div>
+                </div>
+                <div class="studio-mini-row">
+                  <span class="dot-terra"></span>
+                  <div><b>Solar Rooftop ROI</b><em>คำนวณจุดคืนทุน 0–25 ปี</em></div>
+                </div>
+                <div class="studio-mini-row">
+                  <span class="dot-brown"></span>
+                  <div><b>Supabase RLS</b><em>เก็บข้อมูลบ้านเป็นส่วนตัว</em></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <div class="grid-3">
-      <div class="feature-card">
-        <span class="feature-icon">📊</span>
-        <h3>คำนวณแม่นยำจากข้อมูลจริง</h3>
-        <p>ใช้ฐานข้อมูลกำลังไฟ (Watt) และค่า Carbon Emission Factor จากประเทศไทย เพื่อแสดงค่าไฟและ CO₂ ของทุกอุปกรณ์ในบ้าน</p>
-      </div>
-      <div class="feature-card">
-        <span class="feature-icon">📅</span>
-        <h3>แยกวันธรรมดาและวันหยุด</h3>
-        <p>เลือกจำนวนวันและเวลาใช้งานเครื่องใช้ไฟฟ้าแต่ละชนิดแยกกันได้อย่างละเอียด สะท้อนพฤติกรรมการใช้ไฟจริงของคุณ</p>
-      </div>
-      <div class="feature-card">
-        <span class="feature-icon">🌿</span>
-        <h3>คำแนะนำลดค่าไฟและ CO₂</h3>
-        <p>ประเมินสถานะบ้านของคุณเป็นระดับ ดี / ปานกลาง / ใช้ไฟสูง พร้อมแนะนำรุ่นที่ประหยัดกว่าและประมาณการเงินที่ช่วยลดได้</p>
-      </div>
-    </div>
+    <!-- Section 2: Bento Features -->
+    <section class="s-bento" id="features">
+      <div class="wrap">
+        <div class="bento-shell">
+          <div class="sec-head">
+            <span class="eyebrow rv">From insights to action</span>
+            <h2 class="h2 split" data-split>เข้าใจการใช้ไฟแบบลึกขึ้น<br><span class="lt">พร้อมแนวทางที่ทำได้จริง</span></h2>
+            <p class="lead rv" style="--d:2">ไม่ได้แค่คำนวณบิลค่าไฟรวม แต่แยกให้เห็นทุกอุปกรณ์ วันธรรมดาและวันหยุด พร้อมจำลองแผนประหยัดก่อนลงมือทำจริง</p>
+          </div>
 
-    <div class="card" style="text-align:center;">
-      <h3 class="card-title">ขั้นตอนการใช้งานง่ายๆ เพียง 4 ขั้นตอน</h3>
-      <p class="card-desc">ใช้เวลาไม่เกิน 2 นาที ก็รู้ทันทีว่าค่าไฟและคาร์บอนของบ้านคุณมาจากอะไร</p>
-      <div class="grid-4" style="margin-bottom:0;">
-        <div style="padding:12px; background:var(--bg); border-radius:12px;">
-          <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">1. ข้อมูลบ้าน</div>
-          <div style="font-size:12.5px; color:var(--text-muted);">ประเภทบ้าน จำนวนคน และภูมิภาค</div>
-        </div>
-        <div style="padding:12px; background:var(--bg); border-radius:12px;">
-          <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">2. เลือกเครื่องใช้</div>
-          <div style="font-size:12.5px; color:var(--text-muted);">เลือกอุปกรณ์ที่มีอยู่ในบ้าน</div>
-        </div>
-        <div style="padding:12px; background:var(--bg); border-radius:12px;">
-          <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">3. ระบุรุ่น/สเปก</div>
-          <div style="font-size:12.5px; color:var(--text-muted);">เลือก BTU ชนิด และจำนวนเครื่อง</div>
-        </div>
-        <div style="padding:12px; background:var(--bg); border-radius:12px;">
-          <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">4. ตั้งเวลาใช้งาน</div>
-          <div style="font-size:12.5px; color:var(--text-muted);">แยกวันธรรมดาและวันหยุด</div>
+          <div class="bento">
+            <!-- Card 1: Tall Espresso Editorial Feature -->
+            <article class="b-card b-big rv" style="--d:1">
+              <div class="b-big-bg"></div>
+              <div class="b-big-top">
+                <h3>รู้ทันทุกวัตต์<br><span>ก่อนบิลค่าไฟจะมา</span></h3>
+                <p class="b-desc">ใช้ฐานข้อมูลกำลังไฟ (Watt) และค่า Carbon Factor จริงของประเทศไทย เพื่อแสดงค่าไฟและ CO₂ ของทุกอุปกรณ์ในบ้านคุณ</p>
+              </div>
+              <div class="b-big-bottom">
+                <div class="b-avatars">
+                  <div class="av-stack">
+                    <span>❄️</span>
+                    <span>🧊</span>
+                    <span>☀️</span>
+                  </div>
+                  <small>รองรับเครื่องใช้ไฟฟ้าจริงในฐานข้อมูล Supabase</small>
+                </div>
+                <button type="button" class="btn-white" id="btn-bento-start">เริ่มประเมินบ้านของคุณ</button>
+              </div>
+            </article>
+
+            <!-- Card 2: Weekday vs Holiday -->
+            <article class="b-card b-pad rv" style="--d:2">
+              <div class="b-visual b-split-vis">
+                <div class="b-pill-box">
+                  <span>📅</span>
+                  <b>วันธรรมดา</b>
+                  <small>5 วัน/สัปดาห์</small>
+                </div>
+                <div class="b-pill-box warm">
+                  <span>🌴</span>
+                  <b>วันหยุด</b>
+                  <small>2 วัน/สัปดาห์</small>
+                </div>
+              </div>
+              <div class="b-txt">
+                <h4>แยกวันธรรมดาและวันหยุด</h4>
+                <p>ตั้งจำนวนวันและชั่วโมงใช้งานของแต่ละอุปกรณ์แยกกันได้ละเอียด สะท้อนพฤติกรรมจริงของคุณ</p>
+              </div>
+            </article>
+
+            <!-- Card 3: Animated Gauge -->
+            <article class="b-card b-pad rv" id="gauge-card" style="--d:3">
+              <div class="b-gauge">
+                <svg viewBox="0 0 180 100" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#a9c6e6"/>
+                      <stop offset="100%" stop-color="#e9a77d"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M10 95 A80 80 0 0 1 170 95" fill="none" stroke="rgba(42,26,18,.1)" stroke-width="12" stroke-linecap="round"/>
+                  <path id="g-arc" d="M10 95 A80 80 0 0 1 170 95" fill="none" stroke="url(#gg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="252" stroke-dashoffset="252"/>
+                </svg>
+                <div class="b-gauge-val"><span data-count="100">0</span>%</div>
+                <div class="b-gauge-ends"><span>Est.</span><span>Data-Backed</span></div>
+              </div>
+              <div class="b-txt">
+                <h4>คำนวณแม่นยำด้วยสูตรจริง</h4>
+                <p>ใช้สูตร <code>kWh = (W × ชม. × จำนวน) / 1000</code> เทียบกับค่าเฉลี่ยบ้านประเภทเดียวกัน</p>
+              </div>
+            </article>
+
+            <!-- Card 4: Staggered Checklist -->
+            <article class="b-card b-pad rv" style="--d:4">
+              <div class="b-rows">
+                <div class="b-row" style="--i:0">
+                  <span class="b-row-ic">❄️</span>
+                  <div><b>เครื่องปรับอากาศ</b><em>แนะนำรุ่นประหยัดกว่า</em></div>
+                  <span class="b-ok">✓</span>
+                </div>
+                <div class="b-row" style="--i:1">
+                  <span class="b-row-ic">🌳</span>
+                  <div><b>Carbon Story</b><em>เทียบเท่าปลูกต้นไม้</em></div>
+                  <span class="b-ok">✓</span>
+                </div>
+                <div class="b-row" style="--i:2">
+                  <span class="b-row-ic">💾</span>
+                  <div><b>บันทึกแผนปรับปรุง</b><em>อัปเดตลงแดชบอร์ดทันที</em></div>
+                  <span class="b-ok">✓</span>
+                </div>
+              </div>
+              <div class="b-txt">
+                <h4>What-If Simulator แบบสด</h4>
+                <p>ลองลากปรับชั่วโมงใช้งานและสลับรุ่นประหยัดไฟ เห็นค่าไฟ สถานะบ้าน และ CO₂ เปลี่ยนทันที</p>
+              </div>
+            </article>
+
+            <!-- Card 5: Solar Rooftop Highlight -->
+            <article class="b-card b-pad rv" style="--d:5">
+              <div class="b-visual b-solar-vis">
+                <div class="b-float-chip"><i class="dot-sage"></i> แดดเฉลี่ยแยกภูมิภาค</div>
+                <div class="b-solar-orb">☀️</div>
+                <div class="b-solar-caption">Break-Even 0–25 ปี</div>
+              </div>
+              <div class="b-txt">
+                <h4>ประเมินโซลาร์เซลล์ ROI</h4>
+                <p>ปรับพื้นที่หลังคาและสัดส่วนใช้ไฟกลางวัน ดูงบติดตั้ง จุดคืนทุน และกำไรสะสมตลอด 25 ปี</p>
+              </div>
+            </article>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- Section 3: 4-Step Process (Sky-to-Cream Velia Production Shell) -->
+    <section class="s-prod" id="steps">
+      <div class="wrap">
+        <div class="prod-shell">
+          <div class="sec-head">
+            <span class="eyebrow rv">Simple 4-Step Workflow</span>
+            <h2 class="h2 split" data-split>จากข้อมูลบ้านของคุณ<br><span class="lt">สู่แดชบอร์ดที่เข้าใจง่าย</span></h2>
+            <p class="lead rv" style="--d:2">ใช้เวลาไม่เกิน 2 นาที ก็รู้ทันทีว่าค่าไฟและคาร์บอนของบ้านมาจากอะไร พร้อมแผนลดค่าไฟเฉพาะบ้านคุณ</p>
+          </div>
+
+          <div class="steps-stage">
+            <div class="g-card rv" style="--d:1">
+              <span class="lbl">STEP 01</span>
+              <h5>ข้อมูลบ้าน</h5>
+              <p>ระบุประเภทบ้าน จำนวนผู้อยู่อาศัย และภูมิภาคเพื่อเทียบค่าเฉลี่ยอย่างเหมาะสม</p>
+            </div>
+            <div class="g-card rv" style="--d:2">
+              <span class="lbl">STEP 02</span>
+              <h5>เลือกเครื่องใช้ไฟฟ้า</h5>
+              <p>เลือกหมวดหมู่อุปกรณ์ที่มีจริงในบ้านจากฐานข้อมูล <code>carbon_factors</code></p>
+            </div>
+            <div class="g-card rv" style="--d:3">
+              <span class="lbl">STEP 03</span>
+              <h5>ระบุรุ่นและกำลังไฟ</h5>
+              <p>เลือก BTU ชนิดอุปกรณ์ และจำนวนเครื่องจริงตามบ้านของคุณ</p>
+            </div>
+            <div class="g-card rv" style="--d:4">
+              <span class="lbl">STEP 04</span>
+              <h5>ตั้งเวลาใช้งาน</h5>
+              <p>กำหนดชั่วโมงใช้งานแยกวันธรรมดาและวันหยุด แล้วดูผลลัพธ์บนแดชบอร์ดทันที</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: CTA + Footer -->
+    <section class="s-foot" id="start-footer">
+      <div class="wrap">
+        <div class="cta-box rv rv-scale">
+          <div class="cta-aura"></div>
+          <div class="cta-content">
+            <h2 class="split" data-split>เริ่มลด<br>ค่าไฟวันนี้</h2>
+            <p class="rv" style="--d:2">เข้าสู่ระบบเพื่อบันทึกข้อมูลบ้าน เปรียบเทียบก่อน–หลังปรับปรุง และทดลองจำลองการติดโซลาร์เซลล์ได้ฟรี</p>
+            <div style="margin-top:24px;">
+              <button type="button" class="btn btn-primary hero-cta" id="btn-cta-start">เริ่มทำแบบประเมิน →</button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="foot">
+          <div class="foot-grid">
+            <div class="foot-about rv" style="--d:0">
+              <h6>CLICKCAMP</h6>
+              <p>แพลตฟอร์มช่วยครัวเรือนไทยเข้าใจการใช้ไฟฟ้า ค่าไฟ และคาร์บอนฟุตพรินต์ เพื่อตัดสินใจประหยัดพลังงานได้อย่างคุ้มค่า</p>
+            </div>
+            <div class="rv" style="--d:1">
+              <h6>ฟีเจอร์</h6>
+              <ul>
+                <li><a href="#features">What-If Simulator</a></li>
+                <li><a href="#features">Carbon Story Visualizer</a></li>
+                <li><a href="#features">Solar Rooftop ROI</a></li>
+              </ul>
+            </div>
+            <div class="rv" style="--d:2">
+              <h6>ขั้นตอน</h6>
+              <ul>
+                <li><a href="#steps">ข้อมูลบ้าน</a></li>
+                <li><a href="#steps">เลือกเครื่องใช้ไฟฟ้า</a></li>
+                <li><a href="#steps">ดูแดชบอร์ด</a></li>
+              </ul>
+            </div>
+            <div class="foot-mark rv" style="--d:3" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="#2a1a12">
+                <path d="M5 5h13v13H5zM22 22h13v13H22z"/>
+                <path d="M22 5a13 13 0 0 1 13 13H22zM18 35A13 13 0 0 1 5 22h13z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="legal">
+            <span>ข้อมูลจัดเก็บปลอดภัยด้วย Supabase RLS</span>
+            <span>© Copyright CLICKCAMP 2026</span>
+            <span>ค่าไฟ 5.0 ฿/kWh · EF 0.475 kgCO₂e/kWh</span>
+          </div>
+        </footer>
+      </div>
+    </section>
   </main>
 
   <!-- VIEW 1: Auth (Login / Register) -->
   <section id="view-auth" class="auth-wrap hidden">
     <div class="card">
-      <h2 class="card-title" style="text-align:center; font-size:21px;">ยินดีต้อนรับสู่ CLICKCAMP</h2>
+      <div class="auth-head-mark">
+        <svg viewBox="0 0 40 40" fill="#2a1a12" width="34" height="34">
+          <path d="M5 5h13v13H5zM22 22h13v13H22z"/>
+          <path d="M22 5a13 13 0 0 1 13 13H22zM18 35A13 13 0 0 1 5 22h13z"/>
+        </svg>
+      </div>
+      <h2 class="card-title" style="text-align:center; font-size:24px;">ยินดีต้อนรับสู่ CLICKCAMP</h2>
       <p class="card-desc" style="text-align:center;">เข้าสู่ระบบเพื่อประเมินการใช้ไฟฟ้า ค่าไฟ และการปล่อย CO₂ ของบ้านคุณ</p>
 
       <div class="auth-tabs">
@@ -119,7 +376,7 @@
   </section>
 
   <!-- VIEW 2: 4-Step Household Assessment Wizard -->
-  <main id="view-wizard" class="container hidden">
+  <main id="view-wizard" class="container app-view hidden">
     <div class="stepper">
       <div class="step-item active" data-step="1"><span class="step-num">1</span> ข้อมูลบ้าน</div>
       <div class="step-item" data-step="2"><span class="step-num">2</span> เลือกเครื่องใช้ไฟฟ้า</div>
@@ -217,7 +474,7 @@
   </main>
 
   <!-- VIEW 3: Dashboard & Results -->
-  <main id="view-dashboard" class="container hidden">
+  <main id="view-dashboard" class="container app-view hidden">
     <div class="info-note">
       ℹ️ <strong>หมายเหตุการคำนวณ:</strong> ค่าทั้งหมดเป็น <strong>ค่าประมาณการ (Estimated)</strong> คำนวณด้วยสูตร <code>kWh = (Watt × ชั่วโมงใช้งาน × จำนวน) / 1000</code> ที่อัตราค่าไฟ <strong>5.0 บาท/kWh</strong> และ Grid Emission Factor <strong>0.475 kgCO₂e/kWh</strong> (จาก <code>idea3-carbon-footprint.csv</code>)
     </div>
@@ -277,7 +534,7 @@
       <div class="sim-header">
         <div>
           <div class="sim-badge">🎛️ Interactive What-If Simulator</div>
-          <h3 class="card-title" style="margin-top:6px;">ทดลองปรับพฤติกรรมแบบเรียลไทม์</h3>
+          <h3 class="card-title" style="margin-top:8px;">ทดลองปรับพฤติกรรมแบบเรียลไทม์</h3>
           <p class="card-desc" style="margin-bottom:0;">เลื่อนปรับชั่วโมงใช้งาน หรือสลับเป็นรุ่นที่กินไฟน้อยกว่าจากฐานข้อมูลจริง เพื่อดูผลค่าไฟ คาร์บอน และสถานะบ้านเปลี่ยนทันที</p>
         </div>
         <div class="sim-presets">
@@ -352,12 +609,12 @@
       <div id="impact-summary-box" style="margin-bottom:18px;"></div>
       <div class="grid-2" style="margin-bottom:20px;">
         <div class="config-card" style="margin-bottom:0;">
-          <h4 style="font-size:14.5px; font-weight:700; margin-bottom:4px; color:var(--text);">💰 เปรียบเทียบค่าไฟ: ก่อนปรับ vs หลังปรับ</h4>
+          <h4 style="font-size:14.5px; font-weight:600; margin-bottom:4px; color:var(--text);">💰 เปรียบเทียบค่าไฟ: ก่อนปรับ vs หลังปรับ</h4>
           <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">หน่วย: บาท/เดือน (ประมาณการ)</p>
           <div class="chart-box" style="height:240px;"><canvas id="chart-before-after-cost"></canvas></div>
         </div>
         <div class="config-card" style="margin-bottom:0;">
-          <h4 style="font-size:14.5px; font-weight:700; margin-bottom:4px; color:var(--text);">🌿 เปรียบเทียบการปล่อย CO₂: ก่อนปรับ vs หลังปรับ</h4>
+          <h4 style="font-size:14.5px; font-weight:600; margin-bottom:4px; color:var(--text);">🌿 เปรียบเทียบการปล่อย CO₂: ก่อนปรับ vs หลังปรับ</h4>
           <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">หน่วย: kgCO₂e/เดือน (ประมาณการ)</p>
           <div class="chart-box" style="height:240px;"><canvas id="chart-before-after-co2"></canvas></div>
         </div>
@@ -378,7 +635,7 @@
       <div class="solar-header">
         <div>
           <div class="solar-badge">☀️ Green Energy Agent · Solar Rooftop ROI</div>
-          <h3 class="card-title" style="margin-top:6px;">คุ้มไหมถ้าติดโซลาร์เซลล์บนหลังคาบ้านคุณ?</h3>
+          <h3 class="card-title" style="margin-top:8px;">คุ้มไหมถ้าติดโซลาร์เซลล์บนหลังคาบ้านคุณ?</h3>
           <p class="card-desc" style="margin-bottom:0;" id="solar-subtitle">ประเมินขนาดระบบ งบติดตั้ง และจุดคืนทุน 0–25 ปี จากค่าไฟจริงและชั่วโมงแดดเฉลี่ยในภูมิภาคของคุณ</p>
         </div>
         <span class="badge badge-est" id="solar-sun-badge">แดดเฉลี่ย 4.5 ชม./วัน</span>
@@ -448,9 +705,123 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/calc.js"></script>
   <script src="js/agents.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    // Velia-inspired motion engine (split headings, scroll reveal, count-up, Lenis, frosted nav, mobile menu)
+    document.documentElement.classList.add('js');
+    (() => {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Split headings into words while preserving nested spans and <br>
+      document.querySelectorAll('[data-split]').forEach(el => {
+        let i = 0;
+        const walk = node => {
+          [...node.childNodes].forEach(n => {
+            if (n.nodeType === 3) {
+              const frag = document.createDocumentFragment();
+              n.textContent.split(/(\s+)/).forEach(part => {
+                if (!part) return;
+                if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+                const w = document.createElement('span'); w.className = 'w';
+                const s = document.createElement('span'); s.textContent = part; s.style.setProperty('--i', i++);
+                w.appendChild(s); frag.appendChild(w);
+              });
+              n.replaceWith(frag);
+            } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+          });
+        };
+        walk(el);
+      });
+
+      const countUp = el => {
+        const end = +el.dataset.count, t0 = performance.now(), dur = reduce ? 1 : 1800;
+        const tick = t => {
+          const p = Math.min(1, (t - t0) / dur);
+          el.textContent = Math.round(end * (1 - Math.pow(1 - p, 4)));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      };
+
+      const reveal = el => {
+        if (el.classList.contains('in')) return;
+        el.classList.add('in');
+        el.querySelectorAll('[data-count]').forEach(countUp);
+        if (el.id === 'gauge-card') {
+          const arc = document.getElementById('g-arc');
+          if (arc) arc.style.strokeDashoffset = 252 * (1 - 1.0);
+        }
+      };
+
+      const targets = document.querySelectorAll('.rv,[data-split]');
+      const io = new IntersectionObserver(entries => entries.forEach(e => {
+        if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); }
+      }), { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+      targets.forEach(el => io.observe(el));
+
+      const sweep = () => targets.forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.top < innerHeight * 0.94 && r.bottom > 0) reveal(el);
+      });
+      requestAnimationFrame(() => requestAnimationFrame(sweep));
+      addEventListener('load', sweep);
+
+      // Animate landing hero demo track shortly after load
+      setTimeout(() => {
+        const t = document.getElementById('landing-demo-track');
+        if (t) t.style.width = '78%';
+      }, reduce ? 0 : 1200);
+
+      // Nav frosted state + Lenis smooth scroll
+      const nav = document.getElementById('nav');
+      const onScroll = () => nav.classList.toggle('scrolled', scrollY > 20);
+      let lenis = null;
+      if (!reduce && window.Lenis) {
+        lenis = new Lenis({ duration: 1.2, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+        lenis.on('scroll', onScroll);
+        const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+        requestAnimationFrame(raf);
+      } else {
+        let ticking = false;
+        addEventListener('scroll', () => {
+          if (!ticking) { requestAnimationFrame(() => { onScroll(); ticking = false; }); ticking = true; }
+        }, { passive: true });
+      }
+      onScroll();
+
+      // Anchor links & mobile menu
+      document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+        const id = a.getAttribute('href');
+        document.body.classList.remove('menu-open');
+        if (id.length < 2) return;
+        const target = document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        if (lenis) lenis.scrollTo(target, { offset: -74 });
+        else target.scrollIntoView({ behavior: 'smooth' });
+      }));
+
+      const burger = document.getElementById('burger');
+      if (burger) burger.addEventListener('click', () => document.body.classList.toggle('menu-open'));
+
+      const mLogin = document.getElementById('mmenu-login-link');
+      if (mLogin) mLogin.addEventListener('click', e => {
+        e.preventDefault();
+        document.body.classList.remove('menu-open');
+        const loginBtn = document.getElementById('btn-go-login');
+        if (loginBtn && !loginBtn.classList.contains('hidden')) loginBtn.click();
+      });
+
+      // Extra landing CTA buttons trigger the same action as #btn-start-quiz
+      ['btn-bento-start', 'btn-cta-start'].forEach(btnId => {
+        const el = document.getElementById(btnId);
+        if (el) el.addEventListener('click', () => document.getElementById('btn-start-quiz').click());
+      });
+    })();
+  </script>
 </body>
 </html>
