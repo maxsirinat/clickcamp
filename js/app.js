@@ -42,8 +42,18 @@
       holidays_per_week: 2
     },
     lastResult: null,
+    simItems: [],
+    simPreset: null,
     charts: {}
   };
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   function toast(msg) {
     const el = document.getElementById('toast');
@@ -182,6 +192,15 @@
 
     document.getElementById('back-to-3').addEventListener('click', () => goToStep(3));
     document.getElementById('btn-calculate-save').addEventListener('click', handleCalculateAndSave);
+
+    // What-If Simulator preset buttons & apply
+    document.querySelectorAll('[data-sim-preset]').forEach(btn => {
+      btn.addEventListener('click', () => applySimPreset(btn.dataset.simPreset));
+    });
+    const applyBtn = document.getElementById('btn-sim-apply');
+    if (applyBtn) {
+      applyBtn.addEventListener('click', applySimToHousehold);
+    }
   }
 
   async function loadReferenceData() {
@@ -669,6 +688,363 @@
         </div>
       `).join('')
       : '<p style="color:var(--text-muted); font-size:13px;">ยังไม่มีคำแนะนำเพิ่มเติมสำหรับข้อมูลชุดนี้</p>';
+
+    initSimulator();
+  }
+
+  // ===== What-If Energy & Carbon Simulator =====
+  function initSimulator() {
+    const r = state.lastResult;
+    const controlsEl = document.getElementById('sim-controls-list');
+    if (!r || !controlsEl) return;
+
+    // Pick top 5 highest-consuming appliances with non-zero usage (or fallback to top 5)
+    const candidates = r.breakdown.filter(b => b.monthlyKwh > 0).slice(0, 5);
+    const list = candidates.length > 0 ? candidates : r.breakdown.slice(0, 5);
+
+    state.simPreset = null;
+    state.simItems = list.map(b => {
+      const bestAlt = window.ClickCampCalc.findBestAlternative(b, state.carbonFactors);
+      return {
+        uid: b.uid,
+        appliance_th: b.appliance_th,
+        quantity: Number(b.quantity || 1),
+        orig_option: b.option,
+        orig_watt_each: Number(b.watt_each || 0),
+        orig_weekday_hours: Number(b.weekday_hours || 0),
+        orig_holiday_hours: Number(b.holiday_hours || 0),
+        orig_monthly_cost: Number(b.monthlyCostThb || 0),
+        option: b.option,
+        watt_each: Number(b.watt_each || 0),
+        weekday_hours: Number(b.weekday_hours || 0),
+        holiday_hours: Number(b.holiday_hours || 0),
+        bestAlt: bestAlt ? { option: bestAlt.option, watt: Number(bestAlt.watt) } : null,
+        useBetterAlt: false
+      };
+    });
+
+    renderSimulatorControls();
+    updateSimulatorUI();
+  }
+
+  function renderSimulatorControls() {
+    const controlsEl = document.getElementById('sim-controls-list');
+    if (!controlsEl) return;
+
+    if (!state.simItems.length) {
+      controlsEl.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">ยังไม่มีอุปกรณ์สำหรับจำลอง</p>';
+      return;
+    }
+
+    controlsEl.innerHTML = state.simItems.map((it, idx) => `
+      <div class="sim-item" id="sim-item-${idx}">
+        <div class="sim-item-head">
+          <div class="sim-item-title">
+            ${ICONS[it.appliance_th] || '🔌'} ${escapeHtml(it.appliance_th)} × ${it.quantity}
+            <span class="sim-item-meta" id="sim-meta-${idx}">(${escapeHtml(it.option)} · ${fmt(it.watt_each, 0)} W)</span>
+          </div>
+          <span class="badge badge-est" id="sim-delta-${idx}">เท่าเดิม</span>
+        </div>
+        <div class="sim-sliders">
+          <div class="sim-slider-group">
+            <label>
+              <span>📅 วันธรรมดา (${state.household.weekdays_per_week} วัน/สัปดาห์)</span>
+              <strong id="sim-wd-val-${idx}">${fmt(it.weekday_hours, it.weekday_hours % 1 === 0 ? 0 : 1)} ชม./วัน</strong>
+            </label>
+            <input type="range" class="sim-slider" data-sim-idx="${idx}" data-sim-field="weekday_hours" min="0" max="24" step="0.5" value="${it.weekday_hours}" />
+          </div>
+          <div class="sim-slider-group">
+            <label>
+              <span>🌴 วันหยุด (${state.household.holidays_per_week} วัน/สัปดาห์)</span>
+              <strong id="sim-hd-val-${idx}">${fmt(it.holiday_hours, it.holiday_hours % 1 === 0 ? 0 : 1)} ชม./วัน</strong>
+            </label>
+            <input type="range" class="sim-slider" data-sim-idx="${idx}" data-sim-field="holiday_hours" min="0" max="24" step="0.5" value="${it.holiday_hours}" />
+          </div>
+        </div>
+        ${it.bestAlt ? `
+          <label class="sim-alt-toggle">
+            <input type="checkbox" data-sim-alt-idx="${idx}" ${it.useBetterAlt ? 'checked' : ''} />
+            <span>⚡ สลับเป็นรุ่นประหยัดกว่า: "${escapeHtml(it.bestAlt.option)}" (${fmt(it.bestAlt.watt, 0)} W เทียบกับ ${fmt(it.orig_watt_each, 0)} W)</span>
+          </label>
+        ` : ''}
+      </div>
+    `).join('');
+
+    controlsEl.querySelectorAll('.sim-slider').forEach(slider => {
+      slider.addEventListener('input', (e) => {
+        const idx = Number(e.target.dataset.simIdx);
+        const field = e.target.dataset.simField;
+        state.simItems[idx][field] = Number(e.target.value);
+        state.simPreset = null;
+        updateSimulatorUI();
+      });
+    });
+
+    controlsEl.querySelectorAll('[data-sim-alt-idx]').forEach(chk => {
+      chk.addEventListener('change', (e) => {
+        const idx = Number(e.target.dataset.simAltIdx);
+        const it = state.simItems[idx];
+        it.useBetterAlt = e.target.checked;
+        if (it.useBetterAlt && it.bestAlt) {
+          it.option = it.bestAlt.option;
+          it.watt_each = it.bestAlt.watt;
+        } else {
+          it.option = it.orig_option;
+          it.watt_each = it.orig_watt_each;
+        }
+        state.simPreset = null;
+        updateSimulatorUI();
+      });
+    });
+  }
+
+  function buildSimulatedAppliances() {
+    const overrides = new Map(state.simItems.map(it => [it.uid, it]));
+    return state.configuredItems.map(orig => {
+      const ov = overrides.get(orig.uid);
+      if (!ov) return orig;
+      return {
+        ...orig,
+        option: ov.option,
+        watt_each: ov.watt_each,
+        weekday_hours: ov.weekday_hours,
+        holiday_hours: ov.holiday_hours
+      };
+    });
+  }
+
+  function hasSimChanges() {
+    return state.simItems.some(it =>
+      it.useBetterAlt ||
+      it.weekday_hours !== it.orig_weekday_hours ||
+      it.holiday_hours !== it.orig_holiday_hours
+    );
+  }
+
+  function updateSimulatorUI() {
+    const base = state.lastResult;
+    if (!base) return;
+
+    const simApps = buildSimulatedAppliances();
+    const simRes = window.ClickCampCalc.calculateHousehold(
+      state.household, simApps, state.emissionFactor, state.pricePerKwh, state.refHouseholds
+    );
+
+    const diffCost = base.monthlyCostThb - simRes.monthlyCostThb; // positive = saved
+    const diffCo2 = base.monthlyCo2Kg - simRes.monthlyCo2Kg;     // positive = saved
+    const diffKwh = base.monthlyKwh - simRes.monthlyKwh;
+    const pctCost = base.monthlyCostThb > 0 ? (diffCost / base.monthlyCostThb) * 100 : 0;
+    const pctCo2 = base.monthlyCo2Kg > 0 ? (diffCo2 / base.monthlyCo2Kg) * 100 : 0;
+    const changed = hasSimChanges();
+
+    // Update preset button active states
+    document.querySelectorAll('[data-sim-preset]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.simPreset === state.simPreset);
+    });
+
+    // Enable/disable apply button
+    const applyBtn = document.getElementById('btn-sim-apply');
+    if (applyBtn) applyBtn.disabled = !changed;
+
+    // Status pill & transition note
+    const pill = document.getElementById('sim-status-pill');
+    const note = document.getElementById('sim-status-note');
+    const levelLabel = { GOOD: 'ดีมาก', MODERATE: 'ปานกลาง', HIGH: 'ใช้ไฟสูง' };
+    if (pill) {
+      pill.className = `sim-status-pill ${simRes.statusLevel}`;
+      pill.textContent = `${simRes.statusEmoji} ${levelLabel[simRes.statusLevel] || simRes.statusLevel}`;
+    }
+    if (note) {
+      if (!changed) {
+        note.textContent = 'ลองเลื่อนแถบด้านล่างหรือกดปุ่มเป้าหมาย เพื่อจำลองการประหยัด';
+      } else if (simRes.statusLevel !== base.statusLevel) {
+        note.textContent = `สถานะบ้านเปลี่ยนจาก ${base.statusEmoji} ${levelLabel[base.statusLevel]} → ${simRes.statusEmoji} ${levelLabel[simRes.statusLevel]}!`;
+      } else if (diffCost > 0.5) {
+        note.textContent = `ช่วยลดค่าไฟได้ประมาณ ${fmt(pctCost, 0)}% ต่อเดือน`;
+      } else if (diffCost < -0.5) {
+        note.textContent = `ค่าไฟเพิ่มขึ้นประมาณ ${fmt(Math.abs(pctCost), 0)}% ต่อเดือน`;
+      } else {
+        note.textContent = 'แทบไม่เปลี่ยนแปลงจากค่าปัจจุบัน';
+      }
+    }
+
+    // KPI boxes
+    document.getElementById('sim-after-cost').textContent = fmt(simRes.monthlyCostThb, 0);
+    document.getElementById('sim-after-co2').textContent = fmt(simRes.monthlyCo2Kg, 1);
+
+    const diffCostEl = document.getElementById('sim-diff-cost');
+    const diffCo2El = document.getElementById('sim-diff-co2');
+    const saveYearEl = document.getElementById('sim-save-year');
+    const diffKwhEl = document.getElementById('sim-diff-kwh');
+
+    if (diffCost > 0.5) {
+      diffCostEl.textContent = `ประหยัด ${fmt(diffCost, 0)} บาท/เดือน (-${fmt(pctCost, 0)}%)`;
+      diffCostEl.className = 'sim-kpi-sub good';
+      diffCo2El.textContent = `ลดได้ ${fmt(diffCo2, 1)} kgCO₂e/เดือน (-${fmt(pctCo2, 0)}%)`;
+      diffCo2El.className = 'sim-kpi-sub good';
+      saveYearEl.textContent = `+${fmt(diffCost * 12, 0)}`;
+      saveYearEl.parentElement.className = 'sim-kpi-val sim-val-good';
+      diffKwhEl.textContent = `ลดไฟได้ ${fmt(diffKwh, 1)} kWh/เดือน`;
+      diffKwhEl.className = 'sim-kpi-sub good';
+    } else if (diffCost < -0.5) {
+      diffCostEl.textContent = `เพิ่มขึ้น +${fmt(Math.abs(diffCost), 0)} บาท/เดือน (+${fmt(Math.abs(pctCost), 0)}%)`;
+      diffCostEl.className = 'sim-kpi-sub warn';
+      diffCo2El.textContent = `เพิ่มขึ้น +${fmt(Math.abs(diffCo2), 1)} kgCO₂e/เดือน`;
+      diffCo2El.className = 'sim-kpi-sub warn';
+      saveYearEl.textContent = `-${fmt(Math.abs(diffCost * 12), 0)}`;
+      saveYearEl.parentElement.className = 'sim-kpi-val sim-val-warn';
+      diffKwhEl.textContent = `ใช้ไฟเพิ่ม ${fmt(Math.abs(diffKwh), 1)} kWh/เดือน`;
+      diffKwhEl.className = 'sim-kpi-sub warn';
+    } else {
+      diffCostEl.textContent = 'เท่ากับค่าปัจจุบัน';
+      diffCostEl.className = 'sim-kpi-sub';
+      diffCo2El.textContent = 'เท่ากับค่าปัจจุบัน';
+      diffCo2El.className = 'sim-kpi-sub';
+      saveYearEl.textContent = '0';
+      saveYearEl.parentElement.className = 'sim-kpi-val';
+      diffKwhEl.textContent = '0 kWh/เดือน';
+      diffKwhEl.className = 'sim-kpi-sub';
+    }
+
+    // Smooth CSS live comparison bars
+    const maxCost = Math.max(base.monthlyCostThb, simRes.monthlyCostThb, 1);
+    const nowBar = document.getElementById('sim-bar-cost-now');
+    const simBar = document.getElementById('sim-bar-cost-sim');
+    nowBar.style.width = `${Math.max(2, (base.monthlyCostThb / maxCost) * 100)}%`;
+    simBar.style.width = `${Math.max(2, (simRes.monthlyCostThb / maxCost) * 100)}%`;
+    simBar.className = `sim-bar-fill fill-sim ${diffCost > 0.5 ? 'saved' : diffCost < -0.5 ? 'higher' : ''}`;
+    document.getElementById('sim-bar-cost-now-num').textContent = `${fmt(base.monthlyCostThb, 0)} ฿`;
+    document.getElementById('sim-bar-cost-sim-num').textContent = `${fmt(simRes.monthlyCostThb, 0)} ฿`;
+
+    // Carbon Story Visualizer (shows SAVINGS when reduced, otherwise current footprint)
+    const storyTitle = document.getElementById('sim-story-title');
+    const storyGrid = document.getElementById('sim-story-grid');
+    const isSaving = diffCo2 > 0.1;
+    const targetCo2 = isSaving ? diffCo2 : simRes.monthlyCo2Kg;
+    const eq = window.ClickCampCalc.getCarbonEquivalents(targetCo2, state.emissionFactor);
+    if (storyTitle) {
+      storyTitle.textContent = isSaving
+        ? `🎉 คาร์บอนที่ลดได้ (${fmt(diffCo2, 1)} kgCO₂e/เดือน) เทียบเท่ากับ:`
+        : `🌍 การปล่อยคาร์บอนของบ้านคุณ (${fmt(simRes.monthlyCo2Kg, 1)} kgCO₂e/เดือน) เทียบเท่ากับ:`;
+    }
+    if (storyGrid) {
+      storyGrid.innerHTML = `
+        <div class="sim-story-item">
+          <span class="sim-story-icon">🌳</span>
+          <div>
+            <div class="sim-story-num">${fmt(eq.treesPerYear, 1)} ต้น/ปี</div>
+            <div class="sim-story-desc">${isSaving ? 'ช่วยดูดซับ CO₂ ได้เท่าปลูกต้นไม้' : 'ต้องปลูกต้นไม้เพื่อดูดซับ'}</div>
+          </div>
+        </div>
+        <div class="sim-story-item">
+          <span class="sim-story-icon">🚗</span>
+          <div>
+            <div class="sim-story-num">${fmt(eq.carKmPerMonth, 0)} กม./เดือน</div>
+            <div class="sim-story-desc">${isSaving ? 'เทียบเท่างดขับรถยนต์น้ำมัน' : 'เทียบเท่าการขับรถยนต์น้ำมัน'}</div>
+          </div>
+        </div>
+        <div class="sim-story-item">
+          <span class="sim-story-icon">📱</span>
+          <div>
+            <div class="sim-story-num">${fmt(eq.phoneChargesPerMonth, 0)} ครั้ง/เดือน</div>
+            <div class="sim-story-desc">${isSaving ? 'พลังงานเทียบเท่าชาร์จมือถือ' : 'เทียบเท่าชาร์จสมาร์ทโฟนเต็ม'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Per-item live badges, labels & sync
+    const simBreakdownMap = new Map(simRes.breakdown.map(b => [b.uid, b]));
+    state.simItems.forEach((it, idx) => {
+      const card = document.getElementById(`sim-item-${idx}`);
+      const wdLbl = document.getElementById(`sim-wd-val-${idx}`);
+      const hdLbl = document.getElementById(`sim-hd-val-${idx}`);
+      const meta = document.getElementById(`sim-meta-${idx}`);
+      const deltaEl = document.getElementById(`sim-delta-${idx}`);
+
+      if (wdLbl) wdLbl.textContent = `${fmt(it.weekday_hours, it.weekday_hours % 1 === 0 ? 0 : 1)} ชม./วัน`;
+      if (hdLbl) hdLbl.textContent = `${fmt(it.holiday_hours, it.holiday_hours % 1 === 0 ? 0 : 1)} ชม./วัน`;
+      if (meta) meta.textContent = `(${it.option} · ${fmt(it.watt_each, 0)} W)`;
+
+      const itemChanged =
+        it.useBetterAlt ||
+        it.weekday_hours !== it.orig_weekday_hours ||
+        it.holiday_hours !== it.orig_holiday_hours;
+      if (card) card.classList.toggle('modified', itemChanged);
+
+      const sb = simBreakdownMap.get(it.uid);
+      const itemDiff = it.orig_monthly_cost - (sb ? sb.monthlyCostThb : it.orig_monthly_cost);
+      if (deltaEl) {
+        if (itemDiff > 0.5) {
+          deltaEl.className = 'badge badge-good';
+          deltaEl.textContent = `-${fmt(itemDiff, 0)} บาท/เดือน`;
+        } else if (itemDiff < -0.5) {
+          deltaEl.className = 'badge badge-high';
+          deltaEl.textContent = `+${fmt(Math.abs(itemDiff), 0)} บาท/เดือน`;
+        } else {
+          deltaEl.className = 'badge badge-est';
+          deltaEl.textContent = 'เท่าเดิม';
+        }
+      }
+    });
+  }
+
+  function roundHalf(n) {
+    return Math.max(0, Math.min(24, Math.round(n * 2) / 2));
+  }
+
+  function applySimPreset(mode) {
+    if (!state.simItems.length) return;
+    state.simPreset = mode === 'reset' ? null : mode;
+
+    // Reset all first
+    state.simItems.forEach(it => {
+      it.useBetterAlt = false;
+      it.option = it.orig_option;
+      it.watt_each = it.orig_watt_each;
+      it.weekday_hours = it.orig_weekday_hours;
+      it.holiday_hours = it.orig_holiday_hours;
+    });
+
+    if (mode === 'save15') {
+      // Trim hours of top simulated appliances gradually (~20% per item, min 0.5h if originally > 0)
+      state.simItems.forEach(it => {
+        if (it.orig_weekday_hours > 0) it.weekday_hours = Math.max(0.5, roundHalf(it.orig_weekday_hours * 0.8));
+        if (it.orig_holiday_hours > 0) it.holiday_hours = Math.max(0.5, roundHalf(it.orig_holiday_hours * 0.8));
+      });
+    } else if (mode === 'save30') {
+      // Enable lower-watt alternatives where available and reduce hours by ~20%
+      state.simItems.forEach(it => {
+        if (it.bestAlt) {
+          it.useBetterAlt = true;
+          it.option = it.bestAlt.option;
+          it.watt_each = it.bestAlt.watt;
+        }
+        if (it.orig_weekday_hours > 0) it.weekday_hours = Math.max(0.5, roundHalf(it.orig_weekday_hours * 0.8));
+        if (it.orig_holiday_hours > 0) it.holiday_hours = Math.max(0.5, roundHalf(it.orig_holiday_hours * 0.75));
+      });
+    } else if (mode === 'eco') {
+      // Enable all lower-watt alternatives and trim hours by ~35%
+      state.simItems.forEach(it => {
+        if (it.bestAlt) {
+          it.useBetterAlt = true;
+          it.option = it.bestAlt.option;
+          it.watt_each = it.bestAlt.watt;
+        }
+        if (it.orig_weekday_hours > 0) it.weekday_hours = Math.max(0.5, roundHalf(it.orig_weekday_hours * 0.65));
+        if (it.orig_holiday_hours > 0) it.holiday_hours = Math.max(0.5, roundHalf(it.orig_holiday_hours * 0.6));
+      });
+    }
+
+    renderSimulatorControls();
+    updateSimulatorUI();
+  }
+
+  async function applySimToHousehold() {
+    if (!hasSimChanges()) return;
+    state.configuredItems = buildSimulatedAppliances();
+    await handleCalculateAndSave();
+    toast('✓ นำแผนที่จำลองไปใช้และอัปเดตแดชบอร์ดแล้ว');
   }
 
   document.addEventListener('DOMContentLoaded', init);

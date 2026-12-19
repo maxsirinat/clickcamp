@@ -272,6 +272,77 @@
       <div class="chart-box"><canvas id="chart-carbon"></canvas></div>
     </div>
 
+    <!-- What-If Energy & Carbon Simulator -->
+    <div class="card sim-card" id="what-if-simulator">
+      <div class="sim-header">
+        <div>
+          <div class="sim-badge">🎛️ Interactive What-If Simulator</div>
+          <h3 class="card-title" style="margin-top:6px;">ทดลองปรับพฤติกรรมแบบเรียลไทม์</h3>
+          <p class="card-desc" style="margin-bottom:0;">เลื่อนปรับชั่วโมงใช้งาน หรือสลับเป็นรุ่นที่กินไฟน้อยกว่าจากฐานข้อมูลจริง เพื่อดูผลค่าไฟ คาร์บอน และสถานะบ้านเปลี่ยนทันที</p>
+        </div>
+        <div class="sim-presets">
+          <button type="button" class="btn btn-outline btn-sm" data-sim-preset="save15">🎯 ลด ~15%</button>
+          <button type="button" class="btn btn-outline btn-sm" data-sim-preset="save30">🚀 ลด ~30%</button>
+          <button type="button" class="btn btn-outline btn-sm" data-sim-preset="eco">🌿 โหมดประหยัดสุด</button>
+          <button type="button" class="btn btn-outline btn-sm" data-sim-preset="reset">↺ รีเซ็ต</button>
+        </div>
+      </div>
+
+      <!-- Live Impact Panel -->
+      <div class="sim-live-panel" id="sim-live-panel">
+        <div class="sim-status-row">
+          <div class="sim-status-pill" id="sim-status-pill">😐 ปานกลาง</div>
+          <span class="sim-status-note" id="sim-status-note">ลองเลื่อนแถบด้านล่างเพื่อดูผลลัพธ์</span>
+        </div>
+
+        <div class="sim-kpi-grid">
+          <div class="sim-kpi">
+            <div class="sim-kpi-label">ค่าไฟหลังปรับ (ประมาณการ)</div>
+            <div class="sim-kpi-val"><span id="sim-after-cost">0</span> <small>บาท/เดือน</small></div>
+            <div class="sim-kpi-sub" id="sim-diff-cost">เท่ากับค่าปัจจุบัน</div>
+          </div>
+          <div class="sim-kpi">
+            <div class="sim-kpi-label">CO₂ หลังปรับ (ประมาณการ)</div>
+            <div class="sim-kpi-val"><span id="sim-after-co2">0</span> <small>kgCO₂e/เดือน</small></div>
+            <div class="sim-kpi-sub" id="sim-diff-co2">เท่ากับค่าปัจจุบัน</div>
+          </div>
+          <div class="sim-kpi">
+            <div class="sim-kpi-label">เงินที่ประหยัดได้ทั้งปี</div>
+            <div class="sim-kpi-val sim-val-good"><span id="sim-save-year">0</span> <small>บาท/ปี</small></div>
+            <div class="sim-kpi-sub" id="sim-diff-kwh">0 kWh/เดือน</div>
+          </div>
+        </div>
+
+        <!-- Smooth CSS Live Bars -->
+        <div class="sim-bars">
+          <div class="sim-bar-row">
+            <span class="sim-bar-label">ค่าไฟปัจจุบัน</span>
+            <div class="sim-bar-track"><div class="sim-bar-fill fill-current" id="sim-bar-cost-now" style="width:100%"></div></div>
+            <span class="sim-bar-num" id="sim-bar-cost-now-num">0 ฿</span>
+          </div>
+          <div class="sim-bar-row">
+            <span class="sim-bar-label">ค่าไฟจำลอง</span>
+            <div class="sim-bar-track"><div class="sim-bar-fill fill-sim" id="sim-bar-cost-sim" style="width:100%"></div></div>
+            <span class="sim-bar-num" id="sim-bar-cost-sim-num">0 ฿</span>
+          </div>
+        </div>
+
+        <!-- Carbon Story Visualizer -->
+        <div class="sim-story-box">
+          <div class="sim-story-title" id="sim-story-title">🌍 ภาพรวมคาร์บอนของบ้านคุณเทียบเท่ากับ (Est.)</div>
+          <div class="sim-story-grid" id="sim-story-grid"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Appliance Sliders -->
+      <div id="sim-controls-list"></div>
+
+      <div class="sim-footer">
+        <span class="sim-footnote">* ค่าเทียบเท่าคาร์บอนเป็นการประมาณการ: ต้นไม้ดูดซับ ~10 kgCO₂/ต้น/ปี · รถยนต์ ~0.192 kgCO₂/กม. · ชาร์จมือถือ ~15 Wh/ครั้ง</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-sim-apply" disabled>💾 นำแผนนี้ไปใช้จริง &amp; บันทึก</button>
+      </div>
+    </div>
+
     <!-- AI Recommendations -->
     <div class="card">
       <h3 class="card-title">คำแนะนำลดค่าไฟและ CO₂ สำหรับบ้านของคุณ</h3>

@@ -69,7 +69,30 @@ window.ClickCampCalc = (function () {
     const monthlyCo2Kg = monthlyKwh * ef;
     const yearlyCo2Kg = yearlyKwh * ef;
 
-    // Evaluate against real CSV reference households of same home_type
+    const status = evaluateStatus(monthlyKwh, household, refHouseholds);
+
+    return {
+      breakdown,
+      monthlyKwh,
+      yearlyKwh,
+      weekdayMonthlyKwh,
+      holidayMonthlyKwh,
+      monthlyCostThb,
+      yearlyCostThb,
+      monthlyCo2Kg,
+      yearlyCo2Kg,
+      emissionFactor: ef,
+      pricePerKwh: price,
+      refAvgKwh: status.refAvgKwh,
+      refCount: status.refCount,
+      statusLevel: status.statusLevel,
+      statusTitle: status.statusTitle,
+      statusEmoji: status.statusEmoji,
+      statusMessage: status.statusMessage
+    };
+  }
+
+  function evaluateStatus(monthlyKwh, household, refHouseholds) {
     const sameTypeRefs = (refHouseholds || []).filter(h => h.home_type === household.home_type && Number(h.kwh_month_avg) > 0);
     let refAvgKwh = null;
     let statusLevel = 'MODERATE';
@@ -100,23 +123,33 @@ window.ClickCampCalc = (function () {
     }
 
     return {
-      breakdown,
-      monthlyKwh,
-      yearlyKwh,
-      weekdayMonthlyKwh,
-      holidayMonthlyKwh,
-      monthlyCostThb,
-      yearlyCostThb,
-      monthlyCo2Kg,
-      yearlyCo2Kg,
-      emissionFactor: ef,
-      pricePerKwh: price,
       refAvgKwh,
       refCount: sameTypeRefs.length,
       statusLevel,
       statusTitle,
       statusEmoji,
       statusMessage
+    };
+  }
+
+  function findBestAlternative(item, carbonFactors) {
+    const sameCategory = (carbonFactors || []).filter(cf =>
+      cf.type === 'electricity' && cf.item_th === item.appliance_th && Number(cf.watt) > 0
+    );
+    return sameCategory
+      .filter(cf => Number(cf.watt) < Number(item.watt_each) * 0.9)
+      .sort((a, b) => Number(a.watt) - Number(b.watt))[0] || null;
+  }
+
+  function getCarbonEquivalents(co2KgPerMonth, emissionFactor) {
+    const co2Mo = Math.max(0, Number(co2KgPerMonth || 0));
+    const co2Yr = co2Mo * MONTHS_PER_YEAR;
+    const ef = Number(emissionFactor || 0.475);
+    const chargeCo2 = 0.015 * ef; // ~15 Wh per full smartphone charge
+    return {
+      treesPerYear: co2Yr / 10,        // ~10 kgCO2/ต้น/ปี (ค่าประมาณต้นไม้ในไทย)
+      carKmPerMonth: co2Mo / 0.192,    // ~0.192 kgCO2/กม. (รถยนต์นั่งส่วนบุคคลเฉลี่ย)
+      phoneChargesPerMonth: chargeCo2 > 0 ? co2Mo / chargeCo2 : 0
     };
   }
 
@@ -130,12 +163,7 @@ window.ClickCampCalc = (function () {
       if (item.monthlyKwh <= 0) return;
 
       // Check if there is a lower-watt option of the same appliance in carbon_factors
-      const sameCategory = (carbonFactors || []).filter(cf =>
-        cf.type === 'electricity' && cf.item_th === item.appliance_th && Number(cf.watt) > 0
-      );
-      const betterOpt = sameCategory
-        .filter(cf => Number(cf.watt) < Number(item.watt_each) * 0.9)
-        .sort((a, b) => Number(a.watt) - Number(b.watt))[0];
+      const betterOpt = findBestAlternative(item, carbonFactors);
 
       if (betterOpt) {
         const ratio = (Number(item.watt_each) - Number(betterOpt.watt)) / Number(item.watt_each);
@@ -185,6 +213,9 @@ window.ClickCampCalc = (function () {
   return {
     buildTimeOptions,
     calculateHousehold,
+    evaluateStatus,
+    findBestAlternative,
+    getCarbonEquivalents,
     generateRecommendations
   };
 })();

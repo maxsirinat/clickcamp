@@ -534,15 +534,356 @@ th { background: var(--bg); color: var(--text-muted); font-size: 12px; font-weig
   color: var(--text-muted);
 }
 
+/* What-If Energy & Carbon Simulator */
+.sim-card {
+  border: 1.5px solid var(--primary-border);
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 34%);
+}
+
+.sim-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.sim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary-dark);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.sim-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sim-presets .btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.sim-live-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.sim-status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.sim-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.sim-status-pill.GOOD { background: var(--good-bg); border-color: var(--good-border); color: var(--good-text); }
+.sim-status-pill.MODERATE { background: var(--mod-bg); border-color: var(--mod-border); color: var(--mod-text); }
+.sim-status-pill.HIGH { background: var(--high-bg); border-color: var(--high-border); color: var(--high-text); }
+
+.sim-status-note {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.sim-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sim-kpi {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.sim-kpi-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.sim-kpi-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.sim-kpi-val small {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.sim-val-good { color: var(--good-text); }
+.sim-val-warn { color: var(--high-text); }
+
+.sim-kpi-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.sim-kpi-sub.good { color: var(--good-text); }
+.sim-kpi-sub.warn { color: var(--high-text); }
+
+/* Live Smooth Comparison Bars */
+.sim-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.sim-bar-row {
+  display: grid;
+  grid-template-columns: 84px 1fr 78px;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-bar-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.sim-bar-track {
+  height: 14px;
+  background: #eaf0f7;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sim-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+}
+
+.sim-bar-fill.fill-current { background: #94a3b8; }
+.sim-bar-fill.fill-sim { background: var(--primary); }
+.sim-bar-fill.fill-sim.saved { background: var(--good); }
+.sim-bar-fill.fill-sim.higher { background: var(--high); }
+
+.sim-bar-num {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: right;
+}
+
+/* Carbon Story Visualizer */
+.sim-story-box {
+  background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+  border: 1px solid var(--good-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.sim-story-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--good-text);
+  margin-bottom: 8px;
+}
+
+.sim-story-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.sim-story-item {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(22, 163, 74, 0.16);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-story-icon { font-size: 22px; line-height: 1; }
+.sim-story-num { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.2; }
+.sim-story-desc { font-size: 11px; color: var(--text-muted); }
+
+/* Appliance Slider Cards */
+.sim-item {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  background: #fafcff;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.sim-item.modified {
+  border-color: var(--primary-border);
+  background: #f4f9ff;
+}
+
+.sim-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.sim-item-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sim-item-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+.sim-sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.sim-slider-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.sim-slider-group label strong {
+  color: var(--primary-dark);
+}
+
+.sim-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #dbeafe;
+  outline: none;
+  cursor: pointer;
+}
+
+.sim-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2.5px solid #fff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.sim-slider::-webkit-slider-thumb:hover { transform: scale(1.12); }
+
+.sim-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2.5px solid #fff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+  cursor: pointer;
+}
+
+.sim-alt-toggle {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--good-text);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sim-alt-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--good);
+  cursor: pointer;
+}
+
+.sim-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.sim-footnote {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 @media (max-width: 900px) {
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
   .stepper { grid-template-columns: repeat(2, 1fr); }
   .grid-3 { grid-template-columns: 1fr; }
+  .sim-kpi-grid, .sim-story-grid { grid-template-columns: 1fr; }
   .hero h2 { font-size: 28px; }
 }
 
 @media (max-width: 640px) {
-  .grid-4, .grid-2, .time-split { grid-template-columns: 1fr; }
+  .grid-4, .grid-2, .time-split, .sim-sliders { grid-template-columns: 1fr; }
+  .sim-bar-row { grid-template-columns: 72px 1fr 68px; }
   .status-banner { flex-direction: column; text-align: center; }
   .topbar { padding: 12px 16px; }
 }
