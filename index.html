@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLICKCAMP — วิเคราะห์พลังงานและคาร์บอนในบ้านอัจฉริยะ</title>
-  <meta name="description" content="รู้จักการใช้ไฟในบ้านคุณ เพื่อลดค่าไฟและลดคาร์บอน ด้วยการคำนวณจากข้อมูลจริง" />
+  <title>ไฟใสใจเบา — วิเคราะห์พลังงานและคาร์บอนในบ้านอัจฉริยะ</title>
+  <meta name="description" content="ไฟใสใจเบา ช่วยรู้จักการใช้ไฟในบ้านคุณ เพื่อลดค่าไฟและลดคาร์บอน (CO₂) ด้วยการคำนวณจากข้อมูลจริง" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Cpath d='M8 21.5L24 8l16 13.5V37a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V21.5z' fill='%23fffdf9' stroke='%232a1a12' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cpath d='M24 8v10M18 23a6 6 0 0 1 12 0v3.5a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V23zM21 28.5V33M27 28.5V33' stroke='%23e58a24' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='37' cy='36' r='8' fill='%23527c4d' stroke='%23fffdf9' stroke-width='2.2'/%3E%3Cpath d='M34 38.5c0-3.2 2.2-5 5.4-5.2-.2 3.2-2 5.4-5.2 5.4' fill='%23eef7ec'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -22,15 +23,21 @@
         <a href="#start-footer" class="nav-pill">เริ่มต้น</a>
       </nav>
 
-      <a href="#top" class="brand" id="brand-home" aria-label="CLICKCAMP">
+      <a href="#top" class="brand" id="brand-home" aria-label="ไฟใสใจเบา">
         <span class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 40 40" fill="currentColor">
-            <path d="M5 5h13v13H5zM22 22h13v13H22z"/>
-            <path d="M22 5a13 13 0 0 1 13 13H22zM18 35A13 13 0 0 1 5 22h13z"/>
+          <svg viewBox="0 0 56 52" fill="none">
+            <path d="M8 22.5L25 8.5l17 14V39a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V22.5z" fill="rgba(255,253,249,0.75)" stroke="#2a1a12" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M25 8.5v9.5" stroke="#e58a24" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M19 24.5a6 6 0 0 1 12 0v3.2a1.8 1.8 0 0 1-1.8 1.8h-8.4a1.8 1.8 0 0 1-1.8-1.8v-3.2z" stroke="#e58a24" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M22 29.8v4.2M28 29.8v4.2" stroke="#e58a24" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="41" cy="36.5" r="10.5" fill="#527c4d" stroke="#faf4ea" stroke-width="2.5"/>
+            <path d="M36.5 39.8c.2-4 3-6.6 7.5-7-.4 4.3-3 7.2-7.5 7z" fill="#f3f9f2"/>
+            <path d="M36.5 39.8c1.7-1.6 3.5-3 5.2-4.2" stroke="#527c4d" stroke-width="1.2" stroke-linecap="round"/>
           </svg>
         </span>
         <span class="brand-text">
-          <h1>CLICKCAMP</h1>
+          <h1>ไฟใสใจเบา</h1>
+          <span class="brand-sub">Energy &amp; CO₂</span>
         </span>
       </a>
 
@@ -84,7 +91,10 @@
               <div class="studio-bubble">บ้านเดี่ยว 3 คน กรุงเทพฯ อยากรู้ว่าค่าไฟส่วนใหญ่มาจากเครื่องใช้ไฟฟ้าอะไร?</div>
               <div class="studio-ai">
                 <span class="studio-ai-ic">
-                  <svg viewBox="0 0 40 40" fill="#2a1a12"><path d="M5 5h13v13H5zM22 22h13v13H22z"/><path d="M22 5a13 13 0 0 1 13 13H22zM18 35A13 13 0 0 1 5 22h13z"/></svg>
+                  <svg viewBox="0 0 48 48" fill="none">
+                    <path d="M8 21.5L24 8l16 13.5V37a3.5 3.5 0 0 1-3.5 3.5h-25A3.5 3.5 0 0 1 8 37V21.5z" stroke="#2a1a12" stroke-width="3.6" stroke-linejoin="round"/>
+                    <path d="M24 8v10M18 23.5a6 6 0 0 1 12 0v3.5h-12v-3.5zM21 27v5M27 27v5" stroke="#e58a24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
                 </span>
                 <p>วิเคราะห์จากฐานข้อมูลกำลังไฟ (Watt) และค่า Carbon Factor ไทย (0.475 kgCO₂e/kWh) พบว่าเครื่องปรับอากาศคิดเป็นสัดส่วนสูงสุดของบ้านครับ</p>
               </div>
@@ -300,8 +310,8 @@
         <footer class="foot">
           <div class="foot-grid">
             <div class="foot-about rv" style="--d:0">
-              <h6>CLICKCAMP</h6>
-              <p>แพลตฟอร์มช่วยครัวเรือนไทยเข้าใจการใช้ไฟฟ้า ค่าไฟ และคาร์บอนฟุตพรินต์ เพื่อตัดสินใจประหยัดพลังงานได้อย่างคุ้มค่า</p>
+              <h6>ไฟใสใจเบา</h6>
+              <p>แพลตฟอร์มช่วยครัวเรือนไทยเข้าใจการใช้ไฟฟ้า ค่าไฟ และคาร์บอนฟุตพรินต์ (CO₂) เพื่อตัดสินใจประหยัดพลังงานได้อย่างคุ้มค่า</p>
             </div>
             <div class="rv" style="--d:1">
               <h6>ฟีเจอร์</h6>
@@ -320,15 +330,19 @@
               </ul>
             </div>
             <div class="foot-mark rv" style="--d:3" aria-hidden="true">
-              <svg viewBox="0 0 40 40" fill="#2a1a12">
-                <path d="M5 5h13v13H5zM22 22h13v13H22z"/>
-                <path d="M22 5a13 13 0 0 1 13 13H22zM18 35A13 13 0 0 1 5 22h13z"/>
+              <svg viewBox="0 0 72 64" fill="none">
+                <path d="M9 26.5L31 8l22 18.5V48a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5V26.5z" fill="rgba(255,253,249,0.7)" stroke="#2a1a12" stroke-width="3.6" stroke-linejoin="round"/>
+                <path d="M31 8v12.5" stroke="#e58a24" stroke-width="3.6" stroke-linecap="round"/>
+                <path d="M23.5 29a7.5 7.5 0 0 1 15 0v4a2.2 2.2 0 0 1-2.2 2.2H25.7a2.2 2.2 0 0 1-2.2-2.2v-4z" stroke="#e58a24" stroke-width="3.4" stroke-linejoin="round"/>
+                <path d="M27.2 35.5v5.5M34.8 35.5v5.5" stroke="#e58a24" stroke-width="3.4" stroke-linecap="round"/>
+                <rect x="38" y="37" width="30" height="19" rx="9.5" fill="#527c4d" stroke="#faf4ea" stroke-width="2.5"/>
+                <text x="53" y="50" text-anchor="middle" fill="#ffffff" font-family="Inter Tight, sans-serif" font-size="10.5" font-weight="600">CO₂</text>
               </svg>
             </div>
           </div>
           <div class="legal">
             <span>ข้อมูลจัดเก็บปลอดภัยด้วย Supabase RLS</span>
-            <span>© Copyright CLICKCAMP 2026</span>
+            <span>© Copyright ไฟใสใจเบา 2026</span>
             <span>ค่าไฟ 5.0 ฿/kWh · EF 0.475 kgCO₂e/kWh</span>
           </div>
         </footer>
@@ -340,12 +354,16 @@
   <section id="view-auth" class="auth-wrap hidden">
     <div class="card">
       <div class="auth-head-mark">
-        <svg viewBox="0 0 40 40" fill="#2a1a12" width="34" height="34">
-          <path d="M5 5h13v13H5zM22 22h13v13H22z"/>
-          <path d="M22 5a13 13 0 0 1 13 13H22zM18 35A13 13 0 0 1 5 22h13z"/>
+        <svg viewBox="0 0 72 64" fill="none" width="66" height="58" aria-hidden="true">
+          <path d="M9 26.5L31 8l22 18.5V48a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5V26.5z" fill="#fffdf9" stroke="#2a1a12" stroke-width="3.6" stroke-linejoin="round"/>
+          <path d="M31 8v12.5" stroke="#e58a24" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M23.5 29a7.5 7.5 0 0 1 15 0v4a2.2 2.2 0 0 1-2.2 2.2H25.7a2.2 2.2 0 0 1-2.2-2.2v-4z" stroke="#e58a24" stroke-width="3.4" stroke-linejoin="round"/>
+          <path d="M27.2 35.5v5.5M34.8 35.5v5.5" stroke="#e58a24" stroke-width="3.4" stroke-linecap="round"/>
+          <rect x="38" y="37" width="30" height="19" rx="9.5" fill="#527c4d" stroke="#fffdf9" stroke-width="2.5"/>
+          <text x="53" y="50" text-anchor="middle" fill="#ffffff" font-family="Inter Tight, sans-serif" font-size="10.5" font-weight="600">CO₂</text>
         </svg>
       </div>
-      <h2 class="card-title" style="text-align:center; font-size:24px;">ยินดีต้อนรับสู่ CLICKCAMP</h2>
+      <h2 class="card-title" style="text-align:center; font-size:24px;">ยินดีต้อนรับสู่ ไฟใสใจเบา</h2>
       <p class="card-desc" style="text-align:center;">เข้าสู่ระบบเพื่อประเมินการใช้ไฟฟ้า ค่าไฟ และการปล่อย CO₂ ของบ้านคุณ</p>
 
       <div class="auth-tabs">
