@@ -18,8 +18,8 @@
   <header class="topbar" id="nav">
     <div class="wrap topbar-inner">
       <nav class="nav-l" id="landing-nav-links">
-        <a href="#features" class="nav-pill">จุดเด่น</a>
-        <a href="#steps" class="nav-pill">ขั้นตอน</a>
+        <a href="#home-learning" class="nav-pill">เรียนรู้เพิ่มเติม</a>
+        <a href="#reduce-energy" class="nav-pill">ลดไฟ &amp; ลดคาร์บอน</a>
         <a href="#start-footer" class="nav-pill">เริ่มต้น</a>
       </nav>
 
@@ -53,8 +53,8 @@
 
   <!-- Mobile Overlay Menu -->
   <div class="mmenu" id="mmenu" aria-hidden="true">
-    <a href="#features">จุดเด่น</a>
-    <a href="#steps">ขั้นตอน</a>
+    <a href="#home-learning">เรียนรู้เพิ่มเติม</a>
+    <a href="#reduce-energy">ลดไฟ &amp; ลดคาร์บอน</a>
     <a href="#start-footer">เริ่มต้น</a>
     <a href="#top" id="mmenu-login-link">เข้าสู่ระบบ</a>
   </div>
@@ -63,118 +63,116 @@
 
   <!-- VIEW 0: Landing / Main Page (Velia Editorial Layout) -->
   <main id="view-landing" class="landing-wrap">
-    <!-- Section 1: Hero -->
-    <section class="hero">
+    <!-- Section 1: Main animated house hero -->
+    <section class="hero cc-home-hero" id="home-hero">
       <div class="wrap">
-        <div class="hero-head">
-          <span class="eyebrow rv" style="--base:80ms">Household Energy &amp; Carbon Platform</span>
-          <h1 class="h-display split" data-split style="--base:160ms">รู้จักการใช้ไฟ<br>ลดค่าไฟ &amp; คาร์บอน</h1>
-          <p class="hero-sub rv" style="--base:620ms">
-            เปลี่ยนข้อมูลเครื่องใช้ไฟฟ้าในบ้าน ให้เป็นแผนลดค่าไฟและก๊าซเรือนกระจก (CO₂) ที่ทำได้จริง
-          </p>
-          <div class="three-s-concept rv" style="--base:690ms" aria-label="CLICKCAMP 3S concept">
-            <span class="three-s-label">THE 3S CONCEPT</span>
-            <h2>3S <span>·</span> Save Energy. Save Money. Save the Planet.</h2>
-            <div class="three-s-points">
-              <span><b>01</b> Save Energy <small>ใช้พลังงานอย่างคุ้มค่า</small></span>
-              <span><b>02</b> Save Money <small>ลดค่าไฟและต้นทุน</small></span>
-              <span><b>03</b> Save the Planet <small>ลด CO₂ เพื่อโลกที่ยั่งยืน</small></span>
+        <div class="cc-hero-layout">
+          <div class="cc-hero-copy">
+            <span class="eyebrow rv">CLICKCAMP · HOUSEHOLD ENERGY</span>
+            <p class="cc-hero-overline rv">ทุกหน่วยไฟ มีต้นทุนที่มองเห็นได้</p>
+            <h1 class="cc-hero-title rv">บ้านกำลังเสียเงิน<br><span>และปล่อย CO₂</span></h1>
+            <p class="cc-hero-description rv">
+              เริ่มต้นเข้าใจพลังงานในบ้านของคุณ มองเห็นค่าไฟและคาร์บอนที่เกิดขึ้น
+              แล้วเปลี่ยนให้เป็นแผนประหยัดที่ทำได้จริง
+            </p>
+            <div class="cc-hero-actions rv">
+              <button class="btn btn-primary cc-main-cta" id="btn-start-quiz" type="button">
+                เริ่มจัดการพลังงานในบ้าน <span aria-hidden="true">→</span>
+              </button>
+              <button class="btn btn-outline hero-cta hidden" id="btn-view-household" type="button">กลับมาดูข้อมูลบ้าน</button>
+            </div>
+            <div class="cc-hero-note rv">
+              <span class="cc-note-dot"></span>
+              วิเคราะห์การใช้ไฟ · ค่าใช้จ่าย · การปล่อยคาร์บอน
             </div>
           </div>
-          <div class="hero-cta-row rv" style="--base:760ms">
-            <button class="btn btn-primary hero-cta" id="btn-start-quiz">มาเริ่มทำแบบทดสอบกัน</button>
-            <button class="btn btn-outline hero-cta hidden" id="btn-view-household">กลับมาดูข้อมูลบ้าน</button>
-            <a href="#features" class="nav-pill hero-sec-link">ดูความสามารถทั้งหมด ↓</a>
+
+          <div class="cc-house-visual rv" role="img" aria-label="ภาพบ้านที่กำลังปล่อยเหรียญเงินและก๊าซคาร์บอนไดออกไซด์">
+            <div class="cc-visual-orbit orbit-one"></div>
+            <div class="cc-visual-orbit orbit-two"></div>
+            <div class="cc-cloud cc-cloud-one"><b>CO₂</b><small>CARBON</small></div>
+            <div class="cc-cloud cc-cloud-two"><b>CO₂</b><small>EMISSION</small></div>
+            <div class="cc-cloud cc-cloud-three"><b>CO₂</b></div>
+            <span class="cc-coin cc-coin-one">฿</span>
+            <span class="cc-coin cc-coin-two">฿</span>
+            <span class="cc-coin cc-coin-three">฿</span>
+            <span class="cc-coin cc-coin-four">฿</span>
+            <span class="cc-coin cc-coin-five">฿</span>
+            <div class="cc-house-glow"></div>
+            <div class="cc-house-mark">
+              <svg viewBox="0 0 420 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ccRoof" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#72B7D1"/>
+                    <stop offset="1" stop-color="#287FA5"/>
+                  </linearGradient>
+                  <linearGradient id="ccWall" x1="0" y1="0" x2="0.9" y2="1">
+                    <stop offset="0" stop-color="#FFFDF5"/>
+                    <stop offset="1" stop-color="#E4F0E9"/>
+                  </linearGradient>
+                  <linearGradient id="ccDoor" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#D9A45B"/>
+                    <stop offset="1" stop-color="#B87535"/>
+                  </linearGradient>
+                  <filter id="ccShadow" x="-30%" y="-30%" width="160%" height="180%">
+                    <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#153D4C" flood-opacity=".18"/>
+                  </filter>
+                </defs>
+                <ellipse cx="211" cy="317" rx="157" ry="22" fill="#1D6579" opacity=".12"/>
+                <g filter="url(#ccShadow)">
+                  <path d="M72 157 210 48l138 109v135c0 10-8 18-18 18H90c-10 0-18-8-18-18V157Z" fill="url(#ccWall)" stroke="#24566A" stroke-width="8" stroke-linejoin="round"/>
+                  <path d="m47 162 163-128 163 128-24 29L210 87 71 191l-24-29Z" fill="url(#ccRoof)" stroke="#24566A" stroke-width="8" stroke-linejoin="round"/>
+                  <path d="M274 104V57h47v84" fill="#D9E7E4" stroke="#24566A" stroke-width="8" stroke-linejoin="round"/>
+                  <path d="M164 309V205c0-25 20-45 46-45s46 20 46 45v104" fill="url(#ccDoor)" stroke="#24566A" stroke-width="7"/>
+                  <circle cx="239" cy="259" r="5" fill="#FFF3D4"/>
+                  <rect x="91" y="202" width="49" height="53" rx="7" fill="#B9E0E9" stroke="#24566A" stroke-width="7"/>
+                  <path d="M115 204v49M93 228h45" stroke="#24566A" stroke-width="5"/>
+                  <rect x="283" y="202" width="49" height="53" rx="7" fill="#B9E0E9" stroke="#24566A" stroke-width="7"/>
+                  <path d="M307 204v49M285 228h45" stroke="#24566A" stroke-width="5"/>
+                  <path d="M210 15v-8" stroke="#D99C37" stroke-width="8" stroke-linecap="round"/>
+                  <path d="m197 26 13-12 13 12" fill="none" stroke="#D99C37" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g class="cc-house-bolt">
+                  <path d="m352 220-23 35h20l-11 30 39-44h-22l13-21Z" fill="#F0B642" stroke="#9D6826" stroke-width="3" stroke-linejoin="round"/>
+                </g>
+              </svg>
+            </div>
+            <div class="cc-visual-label cc-label-carbon"><span class="cc-label-icon">☁</span><span><b>CO₂</b><small>คาร์บอนที่ปล่อยออกมา</small></span></div>
+            <div class="cc-visual-label cc-label-money"><span class="cc-label-icon">฿</span><span><b>ค่าไฟที่ต้องจ่าย</b><small>เงินที่ไหลออกทุกเดือน</small></span></div>
+            <div class="cc-visual-caption">ENERGY WASTE · MAKE IT VISIBLE</div>
           </div>
         </div>
+        <div class="cc-hero-bottom rv">
+          <span>01 / SEE THE PROBLEM</span>
+          <span>เริ่มจากมองเห็นปัญหา ก่อนลงมือเปลี่ยนแปลง</span>
+          <a href="#home-learning">เลื่อนลงเพื่อเรียนรู้เพิ่มเติม ↓</a>
+        </div>
+      </div>
+    </section>
 
-        <!-- Frosted Showcase Stage -->
-        <div class="hero-card rv rv-scale" style="--base:840ms">
-          <div class="hero-aura"></div>
-          <section class="energy-home-scene" aria-label="ภาพจำลองบ้านใช้ไฟฟ้าและการปล่อยคาร์บอน">
-            <div class="energy-scene-copy">
-              <span class="energy-scene-kicker">เห็นภาพการใช้พลังงานในบ้าน</span>
-              <h2>บ้านหนึ่งหลัง ใช้ไฟและมีต้นทุนที่มองเห็นได้</h2>
-              <p>ควัน CO₂ และเหรียญค่าไฟเคลื่อนไหว เพื่อสื่อให้เห็นผลจากการใช้พลังงาน</p>
-            </div>
-            <div class="energy-scene-stage">
-              <span class="energy-smoke smoke-one" aria-hidden="true">CO₂</span>
-              <span class="energy-smoke smoke-two" aria-hidden="true">CO₂</span>
-              <span class="energy-smoke smoke-three" aria-hidden="true">☁️</span>
-              <span class="energy-coin coin-one" aria-hidden="true">฿</span>
-              <span class="energy-coin coin-two" aria-hidden="true">฿</span>
-              <span class="energy-coin coin-three" aria-hidden="true">🪙</span>
-              <div class="energy-house-emoji" aria-hidden="true">
-                <span class="house-spark">⚡</span>
-                <span class="house-main">🏠</span>
-                <span class="house-glow"></span>
-              </div>
-              <div class="energy-float-label co2-label"><span>☁️</span><b>CO₂</b><small>การปล่อยคาร์บอน</small></div>
-              <div class="energy-float-label money-label"><span>💸</span><b>ค่าไฟ</b><small>ต้นทุนพลังงาน</small></div>
-            </div>
-            <div class="energy-scene-foot">
-              <span><i class="scene-dot scene-dot-co2"></i> คาร์บอนจากการใช้ไฟ</span>
-              <span><i class="scene-dot scene-dot-money"></i> ค่าใช้จ่ายด้านพลังงาน</span>
-              <small>ภาพประกอบเชิงแนวคิด · ตัวเลขจริงดูได้ในแดชบอร์ด</small>
-            </div>
-          </section>
-          <div class="hero-studio">
-            <!-- Left Preview Panel: Mock Smart Analysis -->
-            <div class="studio-chat">
-              <div class="studio-top">
-                <span>Household Energy Story</span>
-                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3.5l3 3 3-3"/></svg>
-              </div>
-              <div class="studio-bubble">บ้านเดี่ยว 3 คน กรุงเทพฯ อยากรู้ว่าค่าไฟส่วนใหญ่มาจากเครื่องใช้ไฟฟ้าอะไร?</div>
-              <div class="studio-ai">
-                <span class="studio-ai-ic">
-                  <svg viewBox="0 0 48 48" fill="none">
-                    <path d="M8 21.5L24 8l16 13.5V37a3.5 3.5 0 0 1-3.5 3.5h-25A3.5 3.5 0 0 1 8 37V21.5z" stroke="#2a1a12" stroke-width="3.6" stroke-linejoin="round"/>
-                    <path d="M24 8v10M18 23.5a6 6 0 0 1 12 0v3.5h-12v-3.5zM21 27v5M27 27v5" stroke="#e58a24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </span>
-                <p>วิเคราะห์จากฐานข้อมูลกำลังไฟ (Watt) และค่า Carbon Factor ไทย (0.475 kgCO₂e/kWh) พบว่าเครื่องปรับอากาศคิดเป็นสัดส่วนสูงสุดของบ้านครับ</p>
-              </div>
-              <div class="studio-bubble">ถ้าปรับลดวันละ 2 ชม. หรือเปลี่ยนเป็นรุ่นเบอร์ 5 จะลดได้แค่ไหน?</div>
-              <div class="studio-ai">
-                <p>ลองลากปรับใน <strong>What-If Simulator</strong> หรือดูจุดคืนทุนโซลาร์เซลล์ได้ทันทีบนแดชบอร์ดของคุณ</p>
-              </div>
-              <div class="studio-foot">
-                <div>
-                  <small>ENERGY BLUEPRINT</small>
-                  <strong>ลดค่าไฟได้สูงสุด ~28%</strong>
-                </div>
-                <div class="studio-slider-demo">
-                  <small>ประสิทธิภาพพลังงาน</small>
-                  <div class="studio-track"><b id="landing-demo-track"></b></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right Preview Panel: Clean Metric Suite -->
-            <div class="studio-side">
-              <div class="studio-side-head">Live Carbon Snapshot</div>
-              <div class="studio-metric-card">
-                <span class="studio-metric-lbl">ประเมินเบื้องต้น</span>
-                <div class="studio-metric-big">0.475 <small>kgCO₂/kWh</small></div>
-                <p>Grid Emission Factor ค่าเฉลี่ยประเทศไทย</p>
-              </div>
-              <div class="studio-mini-list">
-                <div class="studio-mini-row">
-                  <span class="dot-sage"></span>
-                  <div><b>What-If Simulator</b><em>ลากปรับชั่วโมงใช้งานสด</em></div>
-                </div>
-                <div class="studio-mini-row">
-                  <span class="dot-terra"></span>
-                  <div><b>Solar Rooftop ROI</b><em>คำนวณจุดคืนทุน 0–25 ปี</em></div>
-                </div>
-                <div class="studio-mini-row">
-                  <span class="dot-brown"></span>
-                  <div><b>Supabase RLS</b><em>เก็บข้อมูลบ้านเป็นส่วนตัว</em></div>
-                </div>
-              </div>
-            </div>
-          </div>
+    <!-- Secondary learning shortcuts -->
+    <section class="cc-learning-strip" id="home-learning" aria-label="เรียนรู้เพิ่มเติม">
+      <div class="wrap">
+        <div class="cc-learning-heading">
+          <span class="eyebrow">LEARN · UNDERSTAND · IMPROVE</span>
+          <h2>เริ่มจากเข้าใจ แล้วค่อยเปลี่ยนให้ดีขึ้น</h2>
+          <p>ส่วนเสริมสำหรับเรียนรู้เรื่องพลังงานและแนวทางลดผลกระทบต่อสิ่งแวดล้อม</p>
+        </div>
+        <div class="cc-learning-cards">
+          <a class="cc-learning-card cc-learning-blue" id="learn-electricity" href="#features">
+            <span class="cc-learning-icon">⚡</span>
+            <span class="cc-learning-tag">LEARN 01</span>
+            <strong>รู้จักการใช้ไฟ</strong>
+            <span class="cc-learning-desc">เข้าใจหน่วยไฟฟ้า กำลังไฟ และค่าใช้จ่ายของเครื่องใช้ไฟฟ้า</span>
+            <span class="cc-learning-link">เรียนรู้เพิ่มเติม <b>↗</b></span>
+          </a>
+          <a class="cc-learning-card cc-learning-green" id="reduce-energy" href="#steps">
+            <span class="cc-learning-icon">🌱</span>
+            <span class="cc-learning-tag">LEARN 02</span>
+            <strong>ลดไฟ &amp; ลดคาร์บอน</strong>
+            <span class="cc-learning-desc">ค้นพบวิธีประหยัดพลังงาน ลดค่าไฟ และลดการปล่อย CO₂</span>
+            <span class="cc-learning-link">ดูแนวทาง <b>↗</b></span>
+          </a>
         </div>
       </div>
     </section>
