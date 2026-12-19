@@ -72,7 +72,10 @@
 
   function showView(name) {
     ['landing', 'auth', 'wizard', 'dashboard'].forEach(v => {
-      document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
+      const view = document.getElementById(`view-${v}`);
+      // Keep the landing page visible behind the centered login/register popup.
+      const shouldHide = v === 'landing' ? !['landing', 'auth'].includes(name) : v !== name;
+      view.classList.toggle('hidden', shouldHide);
     });
     const isLoggedIn = Boolean(state.user);
     const navLinks = document.getElementById('landing-nav-links');
