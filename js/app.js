@@ -57,13 +57,14 @@
   }
 
   function showView(name) {
-    ['auth', 'wizard', 'dashboard'].forEach(v => {
+    ['landing', 'auth', 'wizard', 'dashboard'].forEach(v => {
       document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
     });
-    const isAuth = name !== 'auth';
-    document.getElementById('user-pill').classList.toggle('hidden', !isAuth);
-    document.getElementById('btn-logout').classList.toggle('hidden', !isAuth);
-    document.getElementById('btn-edit-assessment').classList.toggle('hidden', name !== 'dashboard');
+    const isLoggedIn = Boolean(state.user);
+    document.getElementById('btn-go-login').classList.toggle('hidden', isLoggedIn || name === 'auth');
+    document.getElementById('user-pill').classList.toggle('hidden', !isLoggedIn);
+    document.getElementById('btn-logout').classList.toggle('hidden', !isLoggedIn);
+    document.getElementById('btn-edit-assessment').classList.toggle('hidden', !isLoggedIn || name !== 'dashboard');
   }
 
   function goToStep(stepNum) {
@@ -93,7 +94,7 @@
     if (session?.user) {
       await onSignedIn(session.user);
     } else {
-      showView('auth');
+      showView('landing');
     }
 
     supabase.auth.onAuthStateChange(async (_event, session) => {
@@ -101,12 +102,23 @@
         await onSignedIn(session.user);
       } else if (!session) {
         state.user = null;
-        showView('auth');
+        showView('landing');
       }
     });
   }
 
   function bindEvents() {
+    // Landing page buttons
+    document.getElementById('btn-go-login').addEventListener('click', () => showView('auth'));
+    document.getElementById('btn-start-quiz').addEventListener('click', () => {
+      if (state.user) {
+        showView('wizard');
+        goToStep(1);
+      } else {
+        showView('auth');
+      }
+    });
+
     // Auth tabs
     document.querySelectorAll('.auth-tab').forEach(tab => {
       tab.addEventListener('click', () => {

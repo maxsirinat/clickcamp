@@ -23,13 +23,70 @@
     </div>
     <div class="topbar-actions" id="topbar-actions">
       <span class="user-pill hidden" id="user-pill"></span>
+      <button class="btn btn-primary btn-sm" id="btn-go-login">เข้าสู่ระบบ</button>
       <button class="btn btn-outline btn-sm hidden" id="btn-edit-assessment">✏️ แก้ไขข้อมูลบ้าน</button>
       <button class="btn btn-outline btn-sm hidden" id="btn-logout">ออกจากระบบ</button>
     </div>
   </header>
 
+  <!-- VIEW 0: Landing / Main Page -->
+  <main id="view-landing" class="container">
+    <section class="hero">
+      <div class="hero-badge">⚡ AI-Powered Household Energy &amp; Carbon Platform</div>
+      <h2>รู้จักการใช้ไฟในบ้านคุณ<br>เพื่อ <span>ลดค่าไฟ</span> และ <span>ลดคาร์บอน</span></h2>
+      <p>
+        CLICKCAMP ช่วยคำนวณปริมาณการใช้ไฟฟ้า ค่าไฟฟ้า และก๊าซเรือนกระจก (CO₂) จากเครื่องใช้ไฟฟ้าจริงในบ้านของคุณ
+        แยกวันธรรมดาและวันหยุด พร้อมคำแนะนำที่ทำได้จริงเพื่อประหยัดเงินและลดภาวะโลกร้อน
+      </p>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary hero-cta" id="btn-start-quiz">🚀 มาเริ่มทำแบบทดสอบกัน</button>
+      </div>
+    </section>
+
+    <div class="grid-3">
+      <div class="feature-card">
+        <span class="feature-icon">📊</span>
+        <h3>คำนวณแม่นยำจากข้อมูลจริง</h3>
+        <p>ใช้ฐานข้อมูลกำลังไฟ (Watt) และค่า Carbon Emission Factor จากประเทศไทย เพื่อแสดงค่าไฟและ CO₂ ของทุกอุปกรณ์ในบ้าน</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">📅</span>
+        <h3>แยกวันธรรมดาและวันหยุด</h3>
+        <p>เลือกจำนวนวันและเวลาใช้งานเครื่องใช้ไฟฟ้าแต่ละชนิดแยกกันได้อย่างละเอียด สะท้อนพฤติกรรมการใช้ไฟจริงของคุณ</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🌿</span>
+        <h3>คำแนะนำลดค่าไฟและ CO₂</h3>
+        <p>ประเมินสถานะบ้านของคุณเป็นระดับ ดี / ปานกลาง / ใช้ไฟสูง พร้อมแนะนำรุ่นที่ประหยัดกว่าและประมาณการเงินที่ช่วยลดได้</p>
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <h3 class="card-title">ขั้นตอนการใช้งานง่ายๆ เพียง 4 ขั้นตอน</h3>
+      <p class="card-desc">ใช้เวลาไม่เกิน 2 นาที ก็รู้ทันทีว่าค่าไฟและคาร์บอนของบ้านคุณมาจากอะไร</p>
+      <div class="grid-4" style="margin-bottom:0;">
+        <div style="padding:12px; background:var(--bg); border-radius:12px;">
+          <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">1. ข้อมูลบ้าน</div>
+          <div style="font-size:12.5px; color:var(--text-muted);">ประเภทบ้าน จำนวนคน และภูมิภาค</div>
+        </div>
+        <div style="padding:12px; background:var(--bg); border-radius:12px;">
+          <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">2. เลือกเครื่องใช้</div>
+          <div style="font-size:12.5px; color:var(--text-muted);">เลือกอุปกรณ์ที่มีอยู่ในบ้าน</div>
+        </div>
+        <div style="padding:12px; background:var(--bg); border-radius:12px;">
+          <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">3. ระบุรุ่น/สเปก</div>
+          <div style="font-size:12.5px; color:var(--text-muted);">เลือก BTU ชนิด และจำนวนเครื่อง</div>
+        </div>
+        <div style="padding:12px; background:var(--bg); border-radius:12px;">
+          <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">4. ตั้งเวลาใช้งาน</div>
+          <div style="font-size:12.5px; color:var(--text-muted);">แยกวันธรรมดาและวันหยุด</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
   <!-- VIEW 1: Auth (Login / Register) -->
-  <section id="view-auth" class="auth-wrap">
+  <section id="view-auth" class="auth-wrap hidden">
     <div class="card">
       <h2 class="card-title" style="text-align:center; font-size:21px;">ยินดีต้อนรับสู่ CLICKCAMP</h2>
       <p class="card-desc" style="text-align:center;">เข้าสู่ระบบเพื่อประเมินการใช้ไฟฟ้า ค่าไฟ และการปล่อย CO₂ ของบ้านคุณ</p>
