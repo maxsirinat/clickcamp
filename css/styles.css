@@ -1641,3 +1641,155 @@ th:last-child { border-radius: 0 10px 10px 0; }
   .user-pill { display: none !important; }
   .topbar-actions .btn-sm { padding: 7px 12px; font-size: 12px; }
 }
+
+
+/* ===== Animated household energy illustration ===== */
+.energy-home-scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(220px, .82fr) minmax(280px, 1.18fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 34px);
+  overflow: hidden;
+  margin: 0 0 22px;
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 75% 48%, rgba(255,224,155,.55), transparent 34%),
+    linear-gradient(125deg, #fffaf0 0%, #f2f8f1 52%, #edf5fb 100%);
+  box-shadow: 0 18px 50px rgba(68, 91, 73, .09);
+}
+.energy-scene-copy { position: relative; z-index: 2; max-width: 360px; }
+.energy-scene-kicker {
+  display: inline-flex;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #e8f2e5;
+  color: #416b43;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.energy-scene-copy h2 {
+  margin: 12px 0 8px;
+  color: #342b23;
+  font-size: clamp(20px, 2.3vw, 29px);
+  line-height: 1.35;
+  font-weight: 700;
+}
+.energy-scene-copy p { color: #756b60; font-size: 13px; line-height: 1.8; }
+.energy-scene-stage {
+  position: relative;
+  min-height: 250px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.energy-scene-stage::before {
+  content: "";
+  position: absolute;
+  width: min(74%, 310px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.96), rgba(255,239,201,.55) 55%, transparent 72%);
+  z-index: -1;
+}
+.energy-house-emoji { position: relative; z-index: 2; display: grid; place-items: center; width: 190px; height: 190px; }
+.house-main { font-size: clamp(112px, 14vw, 164px); line-height: 1; filter: drop-shadow(0 14px 12px rgba(75,61,38,.16)); animation: house-bob 3.6s ease-in-out infinite; }
+.house-spark { position: absolute; z-index: 3; top: 24px; right: 30px; font-size: 43px; filter: drop-shadow(0 3px 6px rgba(239,164,38,.3)); animation: spark-pop 1.8s ease-in-out infinite; }
+.house-glow { position: absolute; bottom: 9px; width: 125px; height: 22px; border-radius: 50%; background: rgba(90,113,77,.16); filter: blur(8px); z-index: -1; }
+.energy-smoke {
+  position: absolute;
+  z-index: 1;
+  left: 46%;
+  top: 23%;
+  padding: 7px 10px;
+  border: 1px solid rgba(135,151,151,.22);
+  border-radius: 18px;
+  background: rgba(255,255,255,.78);
+  color: #73858a;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 7px 18px rgba(74,96,100,.08);
+  animation: smoke-rise 3.6s ease-in-out infinite;
+}
+.smoke-two { left: 56%; top: 30%; animation-delay: 1.1s; transform: scale(.82); }
+.smoke-three { left: 50%; top: 16%; padding: 0; border: 0; background: transparent; font-size: 21px; opacity: .75; animation-delay: 2s; }
+.energy-coin {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #d7a33e;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff3bd, #e9b84e);
+  color: #875b13;
+  font-size: 17px;
+  font-weight: 800;
+  box-shadow: 0 5px 12px rgba(155,112,35,.2);
+  animation: coin-drift 3.8s ease-in-out infinite;
+}
+.coin-one { right: 18%; bottom: 25%; }
+.coin-two { right: 8%; bottom: 43%; animation-delay: 1.25s; transform: scale(.82); }
+.coin-three { left: 18%; bottom: 24%; font-size: 18px; animation-delay: 2s; }
+.energy-float-label {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 7px;
+  min-width: 132px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 14px;
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 8px 24px rgba(65,78,62,.1);
+  backdrop-filter: blur(8px);
+  animation: label-hover 4s ease-in-out infinite;
+}
+.energy-float-label > span { grid-row: span 2; font-size: 22px; }
+.energy-float-label b { color: #3d4a3e; font-size: 12px; }
+.energy-float-label small { color: #788078; font-size: 9px; }
+.co2-label { top: 10px; right: 2%; }
+.money-label { bottom: 5px; left: 1%; animation-delay: 1.4s; }
+.energy-scene-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(104,124,99,.14);
+  color: #657166;
+  font-size: 11px;
+}
+.energy-scene-foot > span { display: inline-flex; align-items: center; gap: 6px; }
+.energy-scene-foot small { margin-left: auto; color: #8a9189; font-size: 10px; }
+.scene-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.scene-dot-co2 { background: #8ca6a8; }
+.scene-dot-money { background: #d7a33e; }
+@keyframes house-bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
+@keyframes spark-pop { 0%,100% { transform: scale(.88) rotate(-8deg); } 50% { transform: scale(1.12) rotate(8deg); } }
+@keyframes smoke-rise { 0% { opacity: 0; translate: 0 15px; scale: .72; } 25% { opacity: .9; } 100% { opacity: 0; translate: 12px -48px; scale: 1.12; } }
+@keyframes coin-drift { 0%,100% { translate: 0 0; rotate: -8deg; } 50% { translate: 8px -18px; rotate: 12deg; } }
+@keyframes label-hover { 0%,100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@media (max-width: 700px) {
+  .energy-home-scene { grid-template-columns: 1fr; gap: 6px; padding: 22px 18px 16px; border-radius: 22px; }
+  .energy-scene-copy { max-width: none; text-align: center; }
+  .energy-scene-stage { min-height: 225px; }
+  .energy-house-emoji { width: 170px; height: 170px; }
+  .house-main { font-size: 130px; }
+  .house-spark { top: 22px; right: 22px; }
+  .co2-label { right: 0; top: 4px; }
+  .money-label { left: 0; bottom: 0; }
+  .energy-scene-foot { justify-content: center; text-align: center; }
+  .energy-scene-foot small { flex-basis: 100%; margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .house-main, .house-spark, .energy-smoke, .energy-coin, .energy-float-label { animation: none !important; }
+  .energy-smoke { opacity: .75; }
+}
