@@ -1797,7 +1797,7 @@ th:last-child { border-radius: 0 10px 10px 0; }
 
 /* CLICKCAMP 3S brand concept */
 .three-s-concept {
-  margin: 22px 0 4px;
+  margin: 22px auto 4px;
   padding: 18px 20px;
   max-width: 760px;
   border: 1px solid rgba(37, 99, 235, .16);
