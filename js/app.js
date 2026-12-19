@@ -134,6 +134,22 @@
   }
 
   function bindEvents() {
+    // Close the login/register popup using a capture listener for reliable tap handling.
+    document.addEventListener('click', (event) => {
+      const closeButton = event.target.closest('#btn-close-auth');
+      if (!closeButton) return;
+      event.preventDefault();
+      event.stopPropagation();
+      showView('landing');
+    }, true);
+
+    // Also allow closing the login/register popup with the Escape key.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !document.getElementById('view-auth').classList.contains('hidden')) {
+        showView('landing');
+      }
+    });
+
     // Brand logo always returns to the home (landing) page from every view.
     document.getElementById('brand-home').addEventListener('click', (event) => {
       event.preventDefault();
@@ -142,7 +158,6 @@
 
     // Landing page buttons
     document.getElementById('btn-go-login').addEventListener('click', () => showView('auth'));
-    document.getElementById('btn-close-auth').addEventListener('click', () => showView('landing'));
     document.getElementById('btn-start-quiz').addEventListener('click', () => {
       if (state.user) {
         showView('wizard');
