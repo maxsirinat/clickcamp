@@ -136,6 +136,7 @@
   function bindEvents() {
     // Landing page buttons
     document.getElementById('btn-go-login').addEventListener('click', () => showView('auth'));
+    document.getElementById('btn-close-auth').addEventListener('click', () => showView('landing'));
     document.getElementById('btn-start-quiz').addEventListener('click', () => {
       if (state.user) {
         showView('wizard');
