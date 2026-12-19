@@ -1867,7 +1867,9 @@ th:last-child { border-radius: 0 10px 10px 0; }
   position: absolute;
   top: 14px;
   right: 16px;
-  z-index: 2;
+  z-index: 20;
+  pointer-events: auto;
+  touch-action: manipulation;
   display: grid;
   place-items: center;
   width: 36px;
