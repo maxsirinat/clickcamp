@@ -343,6 +343,78 @@
       </div>
     </div>
 
+    <!-- Solar Rooftop ROI & Break-Even Calculator (powered by agents.js) -->
+    <div class="card solar-card" id="solar-roi-section">
+      <div class="solar-header">
+        <div>
+          <div class="solar-badge">☀️ Green Energy Agent · Solar Rooftop ROI</div>
+          <h3 class="card-title" style="margin-top:6px;">คุ้มไหมถ้าติดโซลาร์เซลล์บนหลังคาบ้านคุณ?</h3>
+          <p class="card-desc" style="margin-bottom:0;" id="solar-subtitle">ประเมินขนาดระบบ งบติดตั้ง และจุดคืนทุน 0–25 ปี จากค่าไฟจริงและชั่วโมงแดดเฉลี่ยในภูมิภาคของคุณ</p>
+        </div>
+        <span class="badge badge-est" id="solar-sun-badge">แดดเฉลี่ย 4.5 ชม./วัน</span>
+      </div>
+
+      <div class="solar-controls">
+        <div class="sim-slider-group">
+          <label>
+            <span>🏠 พื้นที่หลังคาว่างที่ติดตั้งได้</span>
+            <strong id="solar-area-val">40 ตร.ม.</strong>
+          </label>
+          <input type="range" class="sim-slider solar-slider" id="solar-area-slider" min="0" max="120" step="1" value="40" />
+          <div class="solar-slider-hint" id="solar-area-hint">รองรับแผงโซลาร์ได้สูงสุด ~6.2 kWp (ใช้ ~6.5 ตร.ม./kWp)</div>
+        </div>
+        <div class="sim-slider-group">
+          <label>
+            <span>🌞 สัดส่วนการใช้ไฟช่วงกลางวัน</span>
+            <strong id="solar-daytime-val">80%</strong>
+          </label>
+          <input type="range" class="sim-slider solar-slider" id="solar-daytime-slider" min="30" max="100" step="5" value="80" />
+          <div class="solar-slider-hint">ยิ่งเปิดแอร์/ใช้ไฟกลางวันมาก ยิ่งคืนทุนเร็ว (100% = ใช้ไฟที่ผลิตได้ทั้งหมด)</div>
+        </div>
+      </div>
+
+      <div class="solar-notice hidden" id="solar-notice"></div>
+
+      <div id="solar-result-body">
+        <div class="solar-kpi-grid">
+          <div class="solar-kpi">
+            <div class="solar-kpi-label">ขนาดระบบที่แนะนำ</div>
+            <div class="solar-kpi-val"><span id="solar-kw">0</span> <small>kWp</small></div>
+            <div class="solar-kpi-sub" id="solar-gen">ผลิตไฟ ~0 kWh/เดือน</div>
+          </div>
+          <div class="solar-kpi">
+            <div class="solar-kpi-label">งบติดตั้งประมาณการ</div>
+            <div class="solar-kpi-val"><span id="solar-cost">0</span> <small>บาท</small></div>
+            <div class="solar-kpi-sub">อ้างอิง 35,000 บาท/kWp</div>
+          </div>
+          <div class="solar-kpi highlight">
+            <div class="solar-kpi-label">จุดคืนทุน (Break-Even)</div>
+            <div class="solar-kpi-val"><span id="solar-payback">0</span> <small>ปี</small></div>
+            <div class="solar-kpi-sub" id="solar-save-yr">ประหยัด ~0 บาท/ปี</div>
+          </div>
+          <div class="solar-kpi">
+            <div class="solar-kpi-label">กำไรสุทธิสะสม 25 ปี</div>
+            <div class="solar-kpi-val sim-val-good"><span id="solar-net25">0</span> <small>บาท</small></div>
+            <div class="solar-kpi-sub" id="solar-co2">ลด CO₂ ~0 kg/ปี</div>
+          </div>
+        </div>
+
+        <div class="solar-chart-wrap">
+          <div class="solar-chart-head">
+            <h4>📈 กราฟกระแสเงินสดสะสม &amp; จุดคืนทุน (ปีที่ 0–25)</h4>
+            <span class="solar-chart-legend">
+              <i class="dot-red"></i> ช่วงคืนทุน &nbsp;&nbsp;<i class="dot-green"></i> ช่วงกำไรสุทธิ
+            </span>
+          </div>
+          <div class="chart-box" style="height:260px;"><canvas id="chart-solar-breakeven"></canvas></div>
+        </div>
+      </div>
+
+      <div class="sim-footnote" style="margin-top:12px;">
+        * เป็นค่าประมาณการเบื้องต้นด้วย <code>greenEnergyAgent()</code> (Performance Ratio 80%, ไม่รวมค่าเสื่อมแผง ~0.5%/ปี ค่าล้างบำรุงรักษา หรือการขายไฟคืน กฟผ./กฟภ.)
+      </div>
+    </div>
+
     <!-- AI Recommendations -->
     <div class="card">
       <h3 class="card-title">คำแนะนำลดค่าไฟและ CO₂ สำหรับบ้านของคุณ</h3>
@@ -378,6 +450,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/calc.js"></script>
+  <script src="js/agents.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

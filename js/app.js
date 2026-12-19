@@ -44,6 +44,10 @@
     lastResult: null,
     simItems: [],
     simPreset: null,
+    solar: {
+      roofArea: 40,
+      daytimePct: 80
+    },
     charts: {}
   };
 
@@ -200,6 +204,22 @@
     const applyBtn = document.getElementById('btn-sim-apply');
     if (applyBtn) {
       applyBtn.addEventListener('click', applySimToHousehold);
+    }
+
+    // Solar Rooftop ROI sliders
+    const solarAreaSlider = document.getElementById('solar-area-slider');
+    const solarDaySlider = document.getElementById('solar-daytime-slider');
+    if (solarAreaSlider) {
+      solarAreaSlider.addEventListener('input', (e) => {
+        state.solar.roofArea = Number(e.target.value);
+        updateSolarUI();
+      });
+    }
+    if (solarDaySlider) {
+      solarDaySlider.addEventListener('input', (e) => {
+        state.solar.daytimePct = Number(e.target.value);
+        updateSolarUI();
+      });
     }
   }
 
@@ -690,6 +710,157 @@
       : '<p style="color:var(--text-muted); font-size:13px;">ยังไม่มีคำแนะนำเพิ่มเติมสำหรับข้อมูลชุดนี้</p>';
 
     initSimulator();
+    initSolarSection();
+  }
+
+  // ===== Solar Rooftop ROI & Break-Even Calculator (agents.js) =====
+  function getDefaultRoofArea(homeType) {
+    if (homeType === 'บ้านเดี่ยว') return 40;
+    if (homeType === 'ร้านค้าห้องแถว') return 35;
+    if (homeType === 'ทาวน์เฮาส์') return 25;
+    return 10; // คอนโด / หอพัก
+  }
+
+  function initSolarSection() {
+    if (!document.getElementById('solar-roi-section') || !window.ClickCampAgents) return;
+    state.solar.roofArea = getDefaultRoofArea(state.household.home_type);
+    const areaSlider = document.getElementById('solar-area-slider');
+    const daySlider = document.getElementById('solar-daytime-slider');
+    if (areaSlider) areaSlider.value = state.solar.roofArea;
+    if (daySlider) daySlider.value = state.solar.daytimePct;
+    updateSolarUI();
+  }
+
+  function updateSolarUI() {
+    const r = state.lastResult;
+    if (!r || !window.ClickCampAgents) return;
+
+    const area = Number(state.solar.roofArea || 0);
+    const daytimePct = Number(state.solar.daytimePct || 80);
+    const daytimeFactor = daytimePct / 100;
+
+    const solar = window.ClickCampAgents.greenEnergyAgent(area, r.monthlyKwh, state.household.region);
+    const maxKwByRoof = area / cfg.SOLAR_SQM_PER_KW;
+
+    document.getElementById('solar-area-val').textContent = `${fmt(area, 0)} ตร.ม.`;
+    document.getElementById('solar-area-hint').textContent =
+      `รองรับแผงโซลาร์ได้สูงสุด ~${fmt(maxKwByRoof, 1)} kWp (ใช้ ~${cfg.SOLAR_SQM_PER_KW} ตร.ม./kWp)`;
+    document.getElementById('solar-daytime-val').textContent = `${fmt(daytimePct, 0)}%`;
+    document.getElementById('solar-sun-badge').textContent =
+      `${state.household.region || 'ค่าเฉลี่ยไทย'} · แดดเฉลี่ย ${fmt(solar.sunHours, 1)} ชม./วัน`;
+
+    const noticeEl = document.getElementById('solar-notice');
+    const bodyEl = document.getElementById('solar-result-body');
+
+    if (solar.usableKw < 1.5) {
+      noticeEl.classList.remove('hidden');
+      bodyEl.classList.add('hidden');
+      const isSmallHome = state.household.home_type === 'คอนโด' || state.household.home_type === 'หอพัก';
+      noticeEl.innerHTML = isSmallHome
+        ? `ℹ️ ประเภทบ้าน <strong>${escapeHtml(state.household.home_type)}</strong> มักไม่มีพื้นที่หลังคาส่วนตัวสำหรับติดตั้งโซลาร์เซลล์ขนาดมาตรฐาน (≥ 1.5 kWp / ~10 ตร.ม.) แนะนำลองใช้ <strong>What-If Simulator</strong> ด้านบนเพื่อลดค่าไฟแทน หรือเลื่อนพื้นที่หลังคาด้านบนเพื่อทดลองคำนวณสำหรับบ้านพักอาศัย`
+        : `ℹ️ พื้นที่หลังคาว่าง (${fmt(area, 0)} ตร.ม.) ยังไม่เพียงพอสำหรับโซลาร์เซลล์ขนาดมาตรฐาน (ต้องมีอย่างน้อย ~10 ตร.ม. สำหรับระบบ 1.5 kWp) ลองเลื่อนเพิ่มพื้นที่หลังคาเพื่อดูจุดคืนทุน`;
+      return;
+    }
+
+    noticeEl.classList.add('hidden');
+    bodyEl.classList.remove('hidden');
+
+    // Scale annual bill savings & CO2 offset by daytime self-consumption ratio
+    const effectiveYearlyGen = solar.estYearlyGenKwh * daytimeFactor;
+    const effectiveYearlySaving = effectiveYearlyGen * state.pricePerKwh;
+    const effectivePayback = effectiveYearlySaving > 0 ? solar.estCostThb / effectiveYearlySaving : 0;
+    const effectiveYearlyCo2 = effectiveYearlyGen * state.emissionFactor;
+    const net25Years = (effectiveYearlySaving * 25) - solar.estCostThb;
+
+    document.getElementById('solar-kw').textContent = fmt(solar.usableKw, 1);
+    document.getElementById('solar-gen').textContent = `ผลิตไฟ ~${fmt(solar.estMonthlyGenKwh, 0)} kWh/เดือน`;
+    document.getElementById('solar-cost').textContent = fmt(solar.estCostThb, 0);
+    document.getElementById('solar-payback').textContent = fmt(effectivePayback, 1);
+    document.getElementById('solar-save-yr').textContent = `ประหยัด ~${fmt(effectiveYearlySaving, 0)} บาท/ปี`;
+    document.getElementById('solar-net25').textContent = (net25Years >= 0 ? '+' : '') + fmt(net25Years, 0);
+    document.getElementById('solar-net25').parentElement.className =
+      net25Years >= 0 ? 'solar-kpi-val sim-val-good' : 'solar-kpi-val sim-val-warn';
+    const eqTrees = effectiveYearlyCo2 / 10;
+    document.getElementById('solar-co2').textContent = `ลด CO₂ ~${fmt(effectiveYearlyCo2, 0)} kg/ปี (~ปลูกต้นไม้ ${fmt(eqTrees, 0)} ต้น)`;
+
+    // Build 0..25 year cumulative cashflow series
+    const labels = [];
+    const cashflow = [];
+    for (let yr = 0; yr <= 25; yr++) {
+      labels.push(yr === 0 ? 'เริ่มติด' : `ปี ${yr}`);
+      cashflow.push(Math.round(-solar.estCostThb + (yr * effectiveYearlySaving)));
+    }
+
+    const canvas = document.getElementById('chart-solar-breakeven');
+    if (!canvas) return;
+
+    if (state.charts.solarBreakEven) {
+      state.charts.solarBreakEven.data.labels = labels;
+      state.charts.solarBreakEven.data.datasets[0].data = cashflow;
+      state.charts.solarBreakEven.update('none');
+      return;
+    }
+
+    state.charts.solarBreakEven = new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'กระแสเงินสดสะสม (บาท)',
+          data: cashflow,
+          borderWidth: 2.5,
+          pointRadius: 2.5,
+          pointHoverRadius: 5,
+          tension: 0.15,
+          fill: {
+            target: 'origin',
+            above: 'rgba(22, 163, 74, 0.16)',
+            below: 'rgba(220, 38, 38, 0.14)'
+          },
+          segment: {
+            borderColor: ctx => (ctx.p1.parsed.y >= 0 ? '#16a34a' : '#dc2626')
+          },
+          pointBackgroundColor: ctx => (ctx.parsed?.y >= 0 ? '#16a34a' : '#dc2626'),
+          pointBorderColor: '#fff',
+          pointBorderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const v = Number(ctx.parsed.y || 0);
+                return v >= 0
+                  ? ` กำไรสะสม: +${fmt(v, 0)} บาท`
+                  : ` คงค้างคืนทุน: ${fmt(v, 0)} บาท`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            grid: {
+              color: (ctx) => (ctx.tick?.value === 0 ? '#0f172a' : '#e2eaf3'),
+              lineWidth: (ctx) => (ctx.tick?.value === 0 ? 1.5 : 1)
+            },
+            ticks: {
+              callback: (v) => {
+                const num = Number(v);
+                if (Math.abs(num) >= 1000) return `${fmt(num / 1000, 0)}k ฿`;
+                return `${fmt(num, 0)} ฿`;
+              }
+            }
+          },
+          x: {
+            ticks: { maxTicksLimit: 10 }
+          }
+        }
+      }
+    });
   }
 
   // ===== What-If Energy & Carbon Simulator =====
