@@ -579,6 +579,82 @@
 
     // Recommendations
     const recs = window.ClickCampCalc.generateRecommendations(r, state.carbonFactors);
+    const totalSaveMoBaht = Math.min(r.monthlyCostThb, recs.reduce((s, rc) => s + Number(rc.saveMoBaht || 0), 0));
+    const totalSaveMoCo2 = Math.min(r.monthlyCo2Kg, recs.reduce((s, rc) => s + Number(rc.saveMoCo2 || 0), 0));
+    const afterCost = Math.max(0, r.monthlyCostThb - totalSaveMoBaht);
+    const afterCo2 = Math.max(0, r.monthlyCo2Kg - totalSaveMoCo2);
+    const savePctCost = r.monthlyCostThb > 0 ? (totalSaveMoBaht / r.monthlyCostThb) * 100 : 0;
+    const savePctCo2 = r.monthlyCo2Kg > 0 ? (totalSaveMoCo2 / r.monthlyCo2Kg) * 100 : 0;
+
+    // Impact Summary Box
+    const impactBox = document.getElementById('impact-summary-box');
+    if (impactBox) {
+      impactBox.innerHTML = recs.length ? `
+        <div class="grid-2" style="margin-bottom:0;">
+          <div style="background:var(--good-bg); border:1.5px solid var(--good-border); border-radius:14px; padding:14px 18px;">
+            <div style="font-size:12px; font-weight:700; color:var(--good-text);">📉 คาดว่าจะลดค่าไฟได้ (หลังทำตามคำแนะนำทั้งหมด)</div>
+            <div style="font-size:24px; font-weight:800; color:var(--good-text); margin:4px 0;">-${fmt(totalSaveMoBaht, 0)} บาท/เดือน <span style="font-size:14px;">(-${fmt(savePctCost, 0)}%)</span></div>
+            <div style="font-size:12px; color:var(--good-text);">จาก ${fmt(r.monthlyCostThb, 0)} → เหลือประมาณ <strong>${fmt(afterCost, 0)} บาท/เดือน</strong></div>
+          </div>
+          <div style="background:var(--primary-soft); border:1.5px solid var(--primary-border); border-radius:14px; padding:14px 18px;">
+            <div style="font-size:12px; font-weight:700; color:var(--primary-dark);">🌱 คาดว่าจะลดการปล่อย CO₂ ได้</div>
+            <div style="font-size:24px; font-weight:800; color:var(--primary-dark); margin:4px 0;">-${fmt(totalSaveMoCo2, 1)} kgCO₂e/เดือน <span style="font-size:14px;">(-${fmt(savePctCo2, 0)}%)</span></div>
+            <div style="font-size:12px; color:var(--primary-dark);">จาก ${fmt(r.monthlyCo2Kg, 1)} → เหลือประมาณ <strong>${fmt(afterCo2, 1)} kgCO₂e/เดือน</strong></div>
+          </div>
+        </div>
+      ` : '';
+    }
+
+    // Before vs After Cost Chart
+    destroyChart('baCost');
+    const costCanvas = document.getElementById('chart-before-after-cost');
+    if (costCanvas) {
+      state.charts.baCost = new Chart(costCanvas, {
+        type: 'bar',
+        data: {
+          labels: ['ก่อนปรับปรุง (ปัจจุบัน)', 'หลังปรับปรุง (Est.)'],
+          datasets: [{
+            label: 'ค่าไฟ (บาท/เดือน)',
+            data: [Number(r.monthlyCostThb.toFixed(0)), Number(afterCost.toFixed(0))],
+            backgroundColor: ['#dc2626', '#16a34a'],
+            borderRadius: 10,
+            barThickness: 58
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    // Before vs After CO2 Chart
+    destroyChart('baCo2');
+    const co2Canvas = document.getElementById('chart-before-after-co2');
+    if (co2Canvas) {
+      state.charts.baCo2 = new Chart(co2Canvas, {
+        type: 'bar',
+        data: {
+          labels: ['ก่อนปรับปรุง (ปัจจุบัน)', 'หลังปรับปรุง (Est.)'],
+          datasets: [{
+            label: 'CO₂ (kgCO₂e/เดือน)',
+            data: [Number(r.monthlyCo2Kg.toFixed(1)), Number(afterCo2.toFixed(1))],
+            backgroundColor: ['#ea580c', '#2563eb'],
+            borderRadius: 10,
+            barThickness: 58
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
     document.getElementById('dash-recommendations').innerHTML = recs.length
       ? recs.map(rc => `
         <div class="rec-item">
