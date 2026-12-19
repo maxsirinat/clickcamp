@@ -922,9 +922,9 @@
     const controlsEl = document.getElementById('sim-controls-list');
     if (!r || !controlsEl) return;
 
-    // Pick top 5 highest-consuming appliances with non-zero usage (or fallback to top 5)
-    const candidates = r.breakdown.filter(b => b.monthlyKwh > 0).slice(0, 5);
-    const list = candidates.length > 0 ? candidates : r.breakdown.slice(0, 5);
+    // Include every appliance selected and saved in the household details.
+    // Do not limit the simulator to the top 5 or exclude appliances with zero usage.
+    const list = r.breakdown;
 
     state.simPreset = null;
     state.simItems = list.map(b => {
